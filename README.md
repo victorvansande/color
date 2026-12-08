@@ -1,15 +1,25 @@
-# Mijn Ware Kleur
+# My True Color / Mijn Ware Kleur
 
-Een site om de exacte tint en naam van je lievelingskleur te vinden. Je kiest eerst een van zestien kleurfamilies en daarna telkens de tint die het dichtst bij je kleur ligt, tot er één benoemde kleur overblijft. Twee rondes nuance en een begrensd kleurenwiel stellen die kleur verder af. Op het einde staan alle gangbare notaties klaar om te kopiëren: HEX, RGB, HSL, HSB, CMYK, CIELAB, OKLCH, Tailwind en een CSS-variabele.
+A site for finding the exact shade and official name of your favorite color. You first pick one of sixteen color families, then each time the shade closest to your color, until one named color remains. Two rounds of nuance and a bounded color wheel tune that color further. At the end every common notation is ready to copy: HEX, RGB, HSL, HSB, CMYK, CIELAB, OKLCH, Tailwind and a CSS variable.
 
-## Opbouw
+The site opens in English and has a Dutch version (EN/NL switch at the top; the choice is remembered in the browser). The color names themselves are the official English names from the Color Name List in both languages.
 
-- `index.html`: de volledige site (HTML, CSS en JavaScript in één bestand, zonder bouwstap).
-- `colors.json`: 31.993 kleurnamen met hun HEX-code en of de naam gangbaar is.
-- Afstanden tussen kleuren worden gemeten in OKLab.
+## Structure
 
-Lokaal bekijken kan met eender welke statische server, bijvoorbeeld `python3 -m http.server`, omdat de site `colors.json` ophaalt.
+- `index.html`: the whole site (HTML, CSS and JavaScript in one file, no build step).
+- `colors.json`: 31,993 color names with their HEX code and whether the name is common.
+- Distances between colors are measured in OKLab.
 
-## Bron van de kleurnamen
+To view it locally, use any static server, for example `python3 -m http.server`, since the site fetches `colors.json`.
 
-`colors.json` is afgeleid van de [Color Name List](https://github.com/meodai/color-names) van David Aerne en bijdragers, uitgegeven onder de MIT-licentie (zie `LICENSE-color-names.txt`). Pantone-namen zijn niet opgenomen, aangezien die bibliotheek eigendom is van Pantone.
+## Source of the color names
+
+`colors.json` is derived from the [Color Name List](https://github.com/meodai/color-names) by David Aerne and contributors, released under the MIT license (see `LICENSE-color-names.txt`). Pantone names are not included, since that library is owned by Pantone.
+
+---
+
+## Nederlands
+
+Een site om de exacte tint en naam van je lievelingskleur te vinden. Je kiest eerst een van zestien kleurfamilies en daarna telkens de tint die het dichtst bij je kleur ligt, tot er één benoemde kleur overblijft. Twee rondes nuance en een begrensd kleurenwiel stellen die kleur verder af. Op het einde staan alle gangbare notaties klaar om te kopiëren.
+
+De site opent in het Engels; bovenaan schakel je naar het Nederlands. De kleurnamen blijven in beide talen de officiële Engelstalige namen uit de Color Name List.

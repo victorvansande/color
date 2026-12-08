@@ -1,14 +1,13 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mijn Ware Kleur</title>
-<meta name="description" content="Vind de exacte tint en naam van je lievelingskleur: van zestien kleurfamilies via bijna 32.000 benoemde kleuren tot een exacte HEX-code.">
+<title>My True Color</title>
+<meta name="description" content="Find the exact shade and official name of your favorite color, with HEX, RGB, HSL, CMYK, CIELAB and OKLCH ready to copy.">
 <meta name="theme-color" content="#efefed" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d1d1f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23e0a870'/%3E%3Crect x='2' y='19' width='28' height='11' rx='0' fill='%23fffcf8'/%3E%3C/svg%3E">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Libre+Franklin:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -95,7 +94,16 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: color-mix(i
 /* ---------- Balk bovenaan ---------- */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; border-bottom: 1px solid var(--g-line); }
 .brand { font-family: var(--font-head); font-weight: 800; font-size: 1.35rem; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
-.bar-right { display: flex; gap: 8px; }
+.bar-right { display: flex; align-items: center; gap: 8px; }
+.lang { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid color-mix(in srgb, var(--g-ink) 35%, transparent); border-radius: var(--r-s); }
+.lang button {
+  min-width: 36px; min-height: 36px; padding: 0 8px; border: 0; border-radius: var(--r-xs);
+  background: transparent; color: var(--g-dim); font: 600 .74rem/1 var(--font-code); letter-spacing: .06em; cursor: pointer;
+  transition: background .25s var(--ease), color .25s var(--ease);
+}
+.lang button:hover { color: var(--g-ink); }
+.lang button[aria-pressed="true"] { background: var(--g-ink); color: var(--g-bg); cursor: default; }
+.lang button:focus-visible { outline: 2px solid var(--g-acc); outline-offset: 2px; }
 
 /* ---------- Knoppen (met de Grainient uit de cv-site) ---------- */
 .btn {
@@ -244,7 +252,10 @@ footer p { max-width: none; }
   .chip .cd .cnt { display: none; }
   .codes { grid-template-columns: minmax(0, 1fr); }
   .brand { font-size: 1.15rem; }
-  .bar-right .btn { padding: 0 12px; }
+  .bar-right .btn { padding: 0 11px; }
+  .bar-right { gap: 6px; }
+  .brand { white-space: normal; line-height: .95; max-width: 7.5em; }
+  .lang button { min-width: 32px; padding: 0 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   body, .sec-title, .chip, .meter .fill, .trail button.step, .btn, .btn::before { transition: none; animation: none; }
@@ -320,26 +331,31 @@ footer p { max-width: none; }
 </style>
 </head>
 <body>
+
 <div class="wrap">
   <header class="bar">
-    <div class="brand">Mijn Ware Kleur</div>
+    <div class="brand" data-i18n="site">My True Color</div>
     <div class="bar-right">
-      <button class="btn btn-line" id="btn-back" type="button" disabled>Terug</button>
-      <button class="btn btn-line" id="btn-reset" type="button">Opnieuw</button>
+      <div class="lang" role="group" aria-label="Language" id="lang">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="nl" lang="nl" aria-pressed="false">NL</button>
+      </div>
+      <button class="btn btn-line" id="btn-back" type="button" data-i18n="back" disabled>Back</button>
+      <button class="btn btn-line" id="btn-reset" type="button" data-i18n="reset">Start over</button>
     </div>
   </header>
 
   <section class="sec-head" aria-live="polite">
-    <h1 class="sec-title" id="title">Familie</h1>
+    <h1 class="sec-title" id="title">Family</h1>
     <div>
-      <p class="sec-sub" id="sub">Kies de familie waar je kleur bij hoort.</p>
-      <p class="sec-lead" id="lead">Wie zegt dat blauw zijn lievelingskleur is, bedoelt doorgaans één welbepaalde tint. Deze site gaat na welke. Je kiest telkens de tint die er het dichtst bij ligt, waarna de opties dichter bij elkaar komen te liggen, tot er één benoemde kleur overblijft.</p>
+      <p class="sec-sub" id="sub">Pick the family your color belongs to.</p>
+      <p class="sec-lead" id="lead"></p>
       <div class="trail" id="trail" hidden></div>
-      <div class="stats" id="stats">31.993 benoemde kleuren</div>
+      <div class="stats" id="stats">31,993 named colors</div>
       <div class="meter" id="meter" hidden>
-        <span>grof</span>
-        <div class="track"><div class="fill" id="meter-fill"></div><div class="jnd" id="meter-jnd" title="Net merkbaar verschil"></div></div>
-        <span>identiek</span>
+        <span data-i18n="coarse">coarse</span>
+        <div class="track"><div class="fill" id="meter-fill"></div><div class="jnd" id="meter-jnd" title="Just noticeable difference" data-i18n-title="jnd"></div></div>
+        <span data-i18n="identical">identical</span>
       </div>
       <p class="meter-cap" id="meter-cap" hidden></p>
     </div>
@@ -348,8 +364,8 @@ footer p { max-width: none; }
   <main id="stage"></main>
 
   <footer>
-    <p>De namen komen uit de open <a href="https://github.com/meodai/color-names" target="_blank" rel="noopener">Color Name List</a> van David Aerne en bijdragers (MIT-licentie): 31.993 Engelstalige kleurnamen, waarvan een 5.000-tal als gangbaar gemarkeerd staat. Pantone-namen zijn bewust niet opgenomen, aangezien die bibliotheek eigendom is van Pantone en niet vrij verspreid mag worden.</p>
-    <p>Afstanden zijn gemeten in OKLab, een kleurruimte die vrij goed overeenkomt met hoe het oog verschillen waarneemt. Wat je ziet, hangt bovendien af van je scherm, de kalibratie en het omgevingslicht. De achtergrond krijgt daarom slechts een zweem van je kleur mee, zodat de stalen zo weinig mogelijk verkleuren.</p>
+    <p data-i18n-html="foot1"></p>
+    <p data-i18n-html="foot2"></p>
   </footer>
 </div>
 
@@ -358,34 +374,155 @@ footer p { max-width: none; }
   // Zestien families: het kleurenwiel in stappen, met de donkere en lichte varianten
   // die mensen zelf als aparte kleur benoemen (bordeaux, marine, lila, beige).
   const FAMILIES = [
-    { id: 'rood',     label: 'Rood',      hex: 'c8102e' },
-    { id: 'bordeaux', label: 'Bordeaux',  hex: '6d1a2b' },
-    { id: 'roos',     label: 'Roos',      hex: 'f28cb8' },
-    { id: 'oranje',   label: 'Oranje',    hex: 'f07c1a' },
-    { id: 'geel',     label: 'Geel',      hex: 'f2c81b' },
-    { id: 'limoen',   label: 'Limoen',    hex: '9acd32' },
-    { id: 'groen',    label: 'Groen',     hex: '2e9a4a' },
-    { id: 'turkoois', label: 'Turkoois',  hex: '14a3a8' },
-    { id: 'blauw',    label: 'Blauw',     hex: '1f5bd1' },
-    { id: 'marine',   label: 'Marine',    hex: '1b2a5c' },
-    { id: 'paars',    label: 'Paars',     hex: '7a3fb5' },
-    { id: 'lila',     label: 'Lila',      hex: 'c3a6e0' },
-    { id: 'bruin',    label: 'Bruin',     hex: '7b4a2a' },
-    { id: 'beige',    label: 'Beige en crème', hex: 'd9c6a5' },
-    { id: 'wit',      label: 'Wit en ivoor',   hex: 'f4f2ec' },
-    { id: 'grijs',    label: 'Grijs en zwart', hex: '7a7a7a', bg: 'linear-gradient(135deg,#b4b4b4 0%,#b4b4b4 50%,#1c1c1c 50%)' },
+    { id: 'rood',     label: { en: 'Red', nl: 'Rood' },      hex: 'c8102e' },
+    { id: 'bordeaux', label: { en: 'Burgundy', nl: 'Bordeaux' },  hex: '6d1a2b' },
+    { id: 'roos',     label: { en: 'Pink', nl: 'Roos' },      hex: 'f28cb8' },
+    { id: 'oranje',   label: { en: 'Orange', nl: 'Oranje' },    hex: 'f07c1a' },
+    { id: 'geel',     label: { en: 'Yellow', nl: 'Geel' },      hex: 'f2c81b' },
+    { id: 'limoen',   label: { en: 'Lime', nl: 'Limoen' },    hex: '9acd32' },
+    { id: 'groen',    label: { en: 'Green', nl: 'Groen' },     hex: '2e9a4a' },
+    { id: 'turkoois', label: { en: 'Turquoise', nl: 'Turkoois' },  hex: '14a3a8' },
+    { id: 'blauw',    label: { en: 'Blue', nl: 'Blauw' },     hex: '1f5bd1' },
+    { id: 'marine',   label: { en: 'Navy', nl: 'Marine' },    hex: '1b2a5c' },
+    { id: 'paars',    label: { en: 'Purple', nl: 'Paars' },     hex: '7a3fb5' },
+    { id: 'lila',     label: { en: 'Lilac', nl: 'Lila' },      hex: 'c3a6e0' },
+    { id: 'bruin',    label: { en: 'Brown', nl: 'Bruin' },     hex: '7b4a2a' },
+    { id: 'beige',    label: { en: 'Beige & cream', nl: 'Beige en crème' }, hex: 'd9c6a5' },
+    { id: 'wit',      label: { en: 'White & ivory', nl: 'Wit en ivoor' },   hex: 'f4f2ec' },
+    { id: 'grijs',    label: { en: 'Gray & black', nl: 'Grijs en zwart' }, hex: '7a7a7a', bg: 'linear-gradient(135deg,#b4b4b4 0%,#b4b4b4 50%,#1c1c1c 50%)' },
   ];
   const CSS_NAMES = "aliceblue:f0f8ff antiquewhite:faebd7 aqua:00ffff aquamarine:7fffd4 azure:f0ffff beige:f5f5dc bisque:ffe4c4 black:000000 blanchedalmond:ffebcd blue:0000ff blueviolet:8a2be2 brown:a52a2a burlywood:deb887 cadetblue:5f9ea0 chartreuse:7fff00 chocolate:d2691e coral:ff7f50 cornflowerblue:6495ed cornsilk:fff8dc crimson:dc143c cyan:00ffff darkblue:00008b darkcyan:008b8b darkgoldenrod:b8860b darkgray:a9a9a9 darkgreen:006400 darkgrey:a9a9a9 darkkhaki:bdb76b darkmagenta:8b008b darkolivegreen:556b2f darkorange:ff8c00 darkorchid:9932cc darkred:8b0000 darksalmon:e9967a darkseagreen:8fbc8f darkslateblue:483d8b darkslategray:2f4f4f darkslategrey:2f4f4f darkturquoise:00ced1 darkviolet:9400d3 deeppink:ff1493 deepskyblue:00bfff dimgray:696969 dimgrey:696969 dodgerblue:1e90ff firebrick:b22222 floralwhite:fffaf0 forestgreen:228b22 fuchsia:ff00ff gainsboro:dcdcdc ghostwhite:f8f8ff gold:ffd700 goldenrod:daa520 gray:808080 green:008000 greenyellow:adff2f grey:808080 honeydew:f0fff0 hotpink:ff69b4 indianred:cd5c5c indigo:4b0082 ivory:fffff0 khaki:f0e68c lavender:e6e6fa lavenderblush:fff0f5 lawngreen:7cfc00 lemonchiffon:fffacd lightblue:add8e6 lightcoral:f08080 lightcyan:e0ffff lightgoldenrodyellow:fafad2 lightgray:d3d3d3 lightgreen:90ee90 lightgrey:d3d3d3 lightpink:ffb6c1 lightsalmon:ffa07a lightseagreen:20b2aa lightskyblue:87cefa lightslategray:778899 lightslategrey:778899 lightsteelblue:b0c4de lightyellow:ffffe0 lime:00ff00 limegreen:32cd32 linen:faf0e6 magenta:ff00ff maroon:800000 mediumaquamarine:66cdaa mediumblue:0000cd mediumorchid:ba55d3 mediumpurple:9370db mediumseagreen:3cb371 mediumslateblue:7b68ee mediumspringgreen:00fa9a mediumturquoise:48d1cc mediumvioletred:c71585 midnightblue:191970 mintcream:f5fffa mistyrose:ffe4e1 moccasin:ffe4b5 navajowhite:ffdead navy:000080 oldlace:fdf5e6 olive:808000 olivedrab:6b8e23 orange:ffa500 orangered:ff4500 orchid:da70d6 palegoldenrod:eee8aa palegreen:98fb98 paleturquoise:afeeee palevioletred:db7093 papayawhip:ffefd5 peachpuff:ffdab9 peru:cd853f pink:ffc0cb plum:dda0dd powderblue:b0e0e6 purple:800080 rebeccapurple:663399 red:ff0000 rosybrown:bc8f8f royalblue:4169e1 saddlebrown:8b4513 salmon:fa8072 sandybrown:f4a460 seagreen:2e8b57 seashell:fff5ee sienna:a0522d silver:c0c0c0 skyblue:87ceeb slateblue:6a5acd slategray:708090 slategrey:708090 snow:fffafa springgreen:00ff7f steelblue:4682b4 tan:d2b48c teal:008080 thistle:d8bfd8 tomato:ff6347 turquoise:40e0d0 violet:ee82ee wheat:f5deb3 white:ffffff whitesmoke:f5f5f5 yellow:ffff00 yellowgreen:9acd32".trim().split(/\s+/).map(s => s.split(':'));
   const K = 9;
   const JND = 2;
   // fijnafstelling: twee rondes rond de benoemde kleur, op ΔE 2,5 en daarna 1,2
-  const FINE = [
-    { s: 0.025, title: 'Nuance', sub: 'Schuif je kleur iets lichter, donkerder of van tint.',
-      lead: 'Je benoemde kleur staat in het midden. Rondom liggen varianten op ΔE 2,5, net boven de grens van wat je naast elkaar nog onderscheidt.' },
-    { s: 0.012, title: 'Laatste nuance', sub: 'Kies hoe vol of zacht je kleur mag zijn.',
-      lead: 'De varianten liggen nu op ΔE 1,2. Dat verschil is erg subtiel, wat betekent dat je scherm en het licht in de kamer hier meetellen.' },
-  ];
-  const INTRO = document.getElementById('lead').textContent;
+  const FINE = [{ s: 0.025 }, { s: 0.012 }];
+  // ---------- talen ----------
+  // Engels is de standaard. De kleurnamen zelf komen in beide talen uit dezelfde
+  // Engelstalige Color Name List; enkel de interface en de familienamen verschillen.
+  const I18N = {
+    en: {
+      site: 'My True Color',
+      desc: 'Find the exact shade and official name of your favorite color, with HEX, RGB, HSL, CMYK, CIELAB and OKLCH ready to copy.',
+      langGroup: 'Language',
+      back: 'Back', reset: 'Start over',
+      famTitle: 'Family', famSub: 'Pick the family your color belongs to.',
+      intro: 'Someone who says blue is their favorite color usually means one particular shade. This site works out which one. Each time you pick the shade closest to it, after which the options move closer together, until one named color remains.',
+      famStats: (n, f) => `${n} named colors across ${f} families`,
+      shades: 'shades',
+      coarse: 'coarse', identical: 'identical', jnd: 'Just noticeable difference',
+      meterLow: de => `Average difference between the shades: ΔE ${de}, which is at or below the threshold of perception. Feel free to go with your first impression.`,
+      meterHigh: (de, j) => `Average difference between the shades: ΔE ${de}. The tick marks ΔE ${j}, roughly the limit of what a trained eye can still tell apart side by side.`,
+      lastTitle: 'Final name', round: n => `Round ${n}`,
+      lastSub: 'Pick the named color closest to yours.', roundSub: 'Pick the shade closest to your color.',
+      lastLead: 'Each swatch is now a single named color. Two rounds of nuance beyond the named colors follow, which you can also skip.',
+      roundLead: 'The number on each swatch shows how many colors sit behind that shade.',
+      left: n => `${n} candidates left`,
+      fine: [
+        { title: 'Nuance', sub: 'Shift your color slightly lighter, darker or in hue.',
+          lead: 'Your named color sits in the middle. Around it are variants at ΔE 2.5, just above the limit of what you can still tell apart side by side.' },
+        { title: 'Final nuance', sub: 'Choose how rich or soft your color should be.',
+          lead: 'The variants are now ΔE 1.2 apart. That difference is very subtle, so your screen and the light in the room play a part here.' },
+      ],
+      toward: f => `toward ${f.toLowerCase()}`, otherHue: 'other hue', softer: 'softer', richer: 'richer',
+      backFam: 'Back to the families', backRound: n => `Back to round ${n}`, backNuance: n => `Back to nuance ${n}`,
+      start: (nm, hx) => `Starting point: ${nm}, #${hx}`,
+      lighter: 'lighter', darker: 'darker', centerAria: ', the current center', center: 'center', keep: nm => `Keep ${nm}`,
+      slug: 'color', fineSuffix: '-fine', cssVar: 'CSS variable',
+      uses: ['web, Figma, Canva', '0 to 255', 'DaVinci, Blender', 'CSS', 'Photoshop, Figma', 'no print profile', 'D50', 'modern CSS', 'or text-, border-', 'for your stylesheet'],
+      tuned: 'Adjusted with the wheel.', fined: 'Fine-tuned from the named colors.',
+      official: (nm, hx, de) => `The closest official name is <strong>${nm}</strong> (#${hx}), at ΔE ${de}.`,
+      jndYes: 'Side by side the two are virtually indistinguishable, so you can safely use that name.',
+      jndNo: 'That difference is visible, which means your color sits between the named colors.',
+      yours: 'Your color', subExact: (nm, hx) => `${nm}, #${hx}.`, subNear: (hx, nm) => `#${hx}, closest to ${nm}.`,
+      foundIn: n => `Found in ${n} ${n === 1 ? 'round' : 'rounds'}.`,
+      common: ' · common name', named: ' · named color', fineTuned: ' · fine-tuned',
+      fromNamed: de => ` · ΔE ${de} from the named color`,
+      codeHead: 'Your color in code', copyAll: 'Copy all', again: 'Find another color',
+      codeLead: 'Each notation can be copied separately, so you can use the color in another project right away. Copy all puts them together in one block of text, with the name included.',
+      copy: 'Copy', copied: 'Copied', selected: 'Selected',
+      cmykNote: 'CMYK is converted mathematically here, without a print profile, so ask your printer for a proof before anything goes to print. CIELAB uses the D50 white point, like Photoshop and most print software.',
+      dupes: list => ` The same color code also appears in the list as: ${list}.`,
+      cssHead: 'Nearest CSS color', yourLc: 'your color',
+      cssNote: (nm, de) => `The closest standard color from the web specification is <strong>${nm}</strong>, at ΔE ${de}.`,
+      cssSame: 'Side by side the two are virtually indistinguishable.', cssNear: 'It is related, though you can see the difference.', cssFar: 'Your color has no simple standard name.',
+      nbHead: 'Nearest named colors', nbNote: 'Not sure? Click a neighbor to open that color, with the wheel around it again.',
+      copyName: (hx, nm) => `#${hx} (closest to ${nm})`,
+      tunerHead: 'Play with your color', tunerReset: 'Back to found color', wheelAria: 'Hue and saturation',
+      wheelNote: 'The muted area lies outside what a standard screen (sRGB) can display. If you drag there, the color takes the nearest displayable variant.',
+      found: 'found', adjusted: 'adjusted', lightness: 'Lightness',
+      roDist: 'Distance from found color', roName: 'Closest name',
+      leadDisc: 'The shape of the wheel depends on how much color your color carries. Yours is close to gray, where hue barely means anything, so instead of a slice around one hue the wheel shows a full disc: neutral in the center, with a faint tint of every hue toward the edge. Drag the dot or use the arrow keys. The codes below follow along.',
+      leadSector: 'The wheel shows a slice of the color wheel around your own color: left and right shift the hue by up to 20 degrees, outward the color gets richer and inward softer. Near-gray colors get a full disc instead, since hue barely matters there. Drag the dot or use the arrow keys. The codes below follow along.',
+      moreColor: 'edge: more color', neutral: 'center: neutral', hue: 'hue',
+      ariaVal: (hx, de) => `#${hx}, ΔE ${de} from your found color`,
+      loadErr: m => `The color list could not load (${m}). Reload the page to try again.`,
+      foot1: 'The names come from the open <a href="https://github.com/meodai/color-names" target="_blank" rel="noopener">Color Name List</a> by David Aerne and contributors (MIT license): 31,993 English color names, about 5,000 of which are marked as common. Pantone names are deliberately left out, since that library is owned by Pantone and may not be freely distributed.',
+      foot2: 'Distances are measured in OKLab, a color space that matches fairly closely how the eye perceives differences. What you see also depends on your screen, its calibration and the ambient light. That is why the background only takes on a hint of your color, so the swatches shift as little as possible.',
+    },
+    nl: {
+      site: 'Mijn Ware Kleur',
+      desc: 'Vind de exacte tint en de officiële naam van je lievelingskleur, met HEX, RGB, HSL, CMYK, CIELAB en OKLCH klaar om te kopiëren.',
+      langGroup: 'Taal',
+      back: 'Terug', reset: 'Opnieuw',
+      famTitle: 'Familie', famSub: 'Kies de familie waar je kleur bij hoort.',
+      intro: 'Wie zegt dat blauw zijn lievelingskleur is, bedoelt doorgaans één welbepaalde tint. Deze site gaat na welke. Je kiest telkens de tint die er het dichtst bij ligt, waarna de opties dichter bij elkaar komen te liggen, tot er één benoemde kleur overblijft.',
+      famStats: (n, f) => `${n} benoemde kleuren, verdeeld over ${f} families`,
+      shades: 'tinten',
+      coarse: 'grof', identical: 'identiek', jnd: 'Net merkbaar verschil',
+      meterLow: de => `Gemiddeld verschil tussen de tinten: ΔE ${de}, wat rond of onder de waarnemingsgrens ligt. Ga hier gerust op je eerste indruk af.`,
+      meterHigh: (de, j) => `Gemiddeld verschil tussen de tinten: ΔE ${de}. Het streepje staat op ΔE ${j}, ongeveer de grens van wat een geoefend oog naast elkaar nog onderscheidt.`,
+      lastTitle: 'Laatste naam', round: n => `Ronde ${n}`,
+      lastSub: 'Kies de benoemde kleur die het dichtst bij je kleur ligt.', roundSub: 'Kies de tint die het dichtst bij je kleur ligt.',
+      lastLead: 'Elke staal is nu één benoemde kleur. Daarna volgen nog twee rondes nuance voorbij de benoemde kleuren, die je ook kunt overslaan.',
+      roundLead: 'Het getal op elke staal geeft weer hoeveel kleuren achter die tint zitten.',
+      left: n => `${n} kandidaten over`,
+      fine: [
+        { title: 'Nuance', sub: 'Schuif je kleur iets lichter, donkerder of van tint.',
+          lead: 'Je benoemde kleur staat in het midden. Rondom liggen varianten op ΔE 2,5, net boven de grens van wat je naast elkaar nog onderscheidt.' },
+        { title: 'Laatste nuance', sub: 'Kies hoe vol of zacht je kleur mag zijn.',
+          lead: 'De varianten liggen nu op ΔE 1,2. Dat verschil is erg subtiel, wat betekent dat je scherm en het licht in de kamer hier meetellen.' },
+      ],
+      toward: f => `richting ${f.toLowerCase()}`, otherHue: 'andere tint', softer: 'zachter', richer: 'voller',
+      backFam: 'Terug naar de families', backRound: n => `Terug naar ronde ${n}`, backNuance: n => `Terug naar nuance ${n}`,
+      start: (nm, hx) => `Vertrekpunt: ${nm}, #${hx}`,
+      lighter: 'lichter', darker: 'donkerder', centerAria: ', het huidige middelpunt', center: 'midden', keep: nm => `Hou ${nm}`,
+      slug: 'kleur', fineSuffix: '-fijn', cssVar: 'CSS-variabele',
+      uses: ['web, Figma, Canva', '0 tot 255', 'DaVinci, Blender', 'CSS', 'Photoshop, Figma', 'zonder drukprofiel', 'D50', 'modern CSS', 'of text-, border-', 'voor in je stylesheet'],
+      tuned: 'Afgesteld met het wiel.', fined: 'Fijnafgesteld vanuit de benoemde kleuren.',
+      official: (nm, hx, de) => `De officiële naam die het dichtst ligt, is <strong>${nm}</strong> (#${hx}), op ΔE ${de}.`,
+      jndYes: 'Naast elkaar zijn ze quasi niet van elkaar te onderscheiden, dus die naam mag je gerust gebruiken.',
+      jndNo: 'Dat verschil is zichtbaar, wat betekent dat je kleur tussen de benoemde kleuren in ligt.',
+      yours: 'Jouw kleur', subExact: (nm, hx) => `${nm}, #${hx}.`, subNear: (hx, nm) => `#${hx}, dichtst bij ${nm}.`,
+      foundIn: n => `Gevonden in ${n} ${n === 1 ? 'ronde' : 'rondes'}.`,
+      common: ' · gangbare naam', named: ' · benoemde kleur', fineTuned: ' · fijnafgesteld',
+      fromNamed: de => ` · ΔE ${de} van de benoemde kleur`,
+      codeHead: 'Je kleur in code', copyAll: 'Kopieer alles', again: 'Nog een kleur zoeken',
+      codeLead: 'Elke notatie is apart te kopiëren, zodat je de kleur meteen in een ander project kunt gebruiken. Kopieer alles zet ze samen in één tekstblok, met de naam erbij.',
+      copy: 'Kopieer', copied: 'Gekopieerd', selected: 'Geselecteerd',
+      cmykNote: 'CMYK is hier rekenkundig omgezet, zonder drukprofiel. Voor drukwerk vraag je dus best een proefdruk aan je drukker. CIELAB gebruikt wit punt D50, zoals Photoshop en de meeste drukprogramma\'s.',
+      dupes: list => ` Dezelfde kleurcode staat in de lijst ook onder: ${list}.`,
+      cssHead: 'Dichtstbijzijnde CSS-kleur', yourLc: 'jouw kleur',
+      cssNote: (nm, de) => `De standaardkleur uit de webspecificatie die het dichtst ligt, is <strong>${nm}</strong>, op ΔE ${de}.`,
+      cssSame: 'Naast elkaar zijn ze quasi niet van elkaar te onderscheiden.', cssNear: 'Die is verwant, al zie je het verschil.', cssFar: 'Je kleur heeft dus geen eenvoudige standaardnaam.',
+      nbHead: 'Naaste benoemde kleuren', nbNote: 'Twijfel je, dan opent een klik op een buur die kleur, met het wiel er opnieuw rond.',
+      copyName: (hx, nm) => `#${hx} (dichtst bij ${nm})`,
+      tunerHead: 'Speel met je kleur', tunerReset: 'Terug naar gevonden kleur', wheelAria: 'Kleurtoon en verzadiging',
+      wheelNote: 'Het gedempte deel valt buiten wat een gewoon scherm (sRGB) kan tonen. Sleep je daarheen, dan neemt de kleur de dichtstbijzijnde toonbare variant.',
+      found: 'gevonden', adjusted: 'aangepast', lightness: 'Helderheid',
+      roDist: 'Afstand tot gevonden kleur', roName: 'Dichtste naam',
+      leadDisc: 'De vorm van het wiel hangt af van hoeveel kleur je kleur draagt. De jouwe ligt dicht bij grijs, waar de kleurtoon weinig betekent. Het wiel toont daarom geen uitsnede rond één kleurtoon, maar een volle schijf: in het midden neutraal, naar de rand toe een lichte zweem van elke kleurtoon. Sleep het rondje of gebruik de pijltjes. De codes hieronder volgen mee.',
+      leadSector: 'Het wiel toont een uitsnede van het kleurenwiel rond je eigen kleur: links en rechts schuift de kleurtoon tot 20 graden op, naar buiten wordt de kleur voller en naar binnen zachter. Kleuren die bijna grijs zijn, krijgen een volle schijf, omdat de kleurtoon daar weinig betekent. Sleep het rondje of gebruik de pijltjes. De codes hieronder volgen mee.',
+      moreColor: 'rand: meer kleur', neutral: 'midden: neutraal', hue: 'tint',
+      ariaVal: (hx, de) => `#${hx}, ΔE ${de} van je gevonden kleur`,
+      loadErr: m => `De kleurenlijst kon niet laden (${m}). Herlaad de pagina om het opnieuw te proberen.`,
+      foot1: 'De namen komen uit de open <a href="https://github.com/meodai/color-names" target="_blank" rel="noopener">Color Name List</a> van David Aerne en bijdragers (MIT-licentie): 31.993 Engelstalige kleurnamen, waarvan een 5.000-tal als gangbaar gemarkeerd staat. Die namen blijven ook in de Nederlandse versie Engels, omdat het officiële namen zijn. Pantone-namen zijn bewust niet opgenomen, aangezien die bibliotheek eigendom is van Pantone en niet vrij verspreid mag worden.',
+      foot2: 'Afstanden zijn gemeten in OKLab, een kleurruimte die vrij goed overeenkomt met hoe het oog verschillen waarneemt. Wat je ziet, hangt bovendien af van je scherm, de kalibratie en het omgevingslicht. De achtergrond krijgt daarom slechts een zweem van je kleur mee, zodat de stalen zo weinig mogelijk verkleuren.',
+    },
+  };
+  let LANG = 'en';
+  try { const s = localStorage.getItem('mwk-lang'); if (s === 'nl' || s === 'en') LANG = s; } catch (e) {}
+  const T = () => I18N[LANG];
+  const LOC = () => LANG === 'nl' ? 'nl-BE' : 'en-US';
 
   // ---------- kleurberekening ----------
   const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -443,7 +580,7 @@ footer p { max-width: none; }
     if (h < 275) return Lv < 0.42 ? 'marine' : 'blauw';
     return Lv > 0.72 ? 'lila' : 'paars';
   }
-  const famLabel = id => FAMILIES.find(f => f.id === id).label;
+  const famLabel = id => FAMILIES.find(f => f.id === id).label[LANG];
   function hsl([r, g, b]) {
     r /= 255; g /= 255; b /= 255;
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
@@ -477,7 +614,7 @@ footer p { max-width: none; }
     const fx = f(X), fy = f(Y), fz = f(Z);
     return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
   }
-  const nl = (n, d = 1) => n.toLocaleString('nl-BE', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const nl = (n, d = 1) => n.toLocaleString(LOC(), { minimumFractionDigits: d, maximumFractionDigits: d });
   const fx = (n, d) => (Math.abs(n) < 0.5 * Math.pow(10, -d) ? 0 : n).toFixed(d);
   const labDist = (p, q) => Math.sqrt((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2);
 
@@ -598,8 +735,8 @@ footer p { max-width: none; }
     if (step === 0) {
       const probe = d => { const C3 = Math.max(C, 0.08), h3 = (h + d) * Math.PI / 180; return familyOf(Lc, C3 * Math.cos(h3), C3 * Math.sin(h3)); };
       const self = familyOf(...center), left = probe(-28), right = probe(28);
-      axis = [left !== self ? 'richting ' + famLabel(left).toLowerCase() : 'andere tint', right !== self ? 'richting ' + famLabel(right).toLowerCase() : 'andere tint'];
-    } else axis = ['zachter', 'voller'];
+      axis = [left !== self ? left : null, right !== self ? right : null];
+    } else axis = ['softer', 'richer'];
     return { step, center, opts, axis, chosen: null };
   }
 
@@ -636,9 +773,9 @@ footer p { max-width: none; }
   function renderTrail() {
     const t = $('trail'), parts = [];
     const step = (hex, title, attrs) => parts.push(`${parts.length ? '<span class="sep"></span>' : ''}${attrs ? `<button class="step" type="button" ${attrs}` : '<span class="step"'} title="${esc(title)}" style="background:${hex}">${attrs ? '</button>' : '</span>'}`);
-    if (fam) { const f = FAMILIES.find(x => x.id === fam); step(f.bg || '#' + f.hex, f.label, 'data-lv="0" aria-label="Terug naar de families"'); }
-    levels.forEach((lv, n) => { if (lv.chosen != null) { const i = lv.opts[lv.chosen].rep; step('#' + HEX[i], NAME[i], `data-lv="${n + 1}" aria-label="Terug naar ronde ${n + 1}"`); } });
-    if (fine) fine.rounds.forEach((rd, n) => { if (rd.chosen != null) step('#' + rd.opts[rd.chosen].hex, '#' + rd.opts[rd.chosen].hex, `data-fr="${n}" aria-label="Terug naar nuance ${n + 1}"`); });
+    if (fam) { const f = FAMILIES.find(x => x.id === fam); step(f.bg || '#' + f.hex, f.label[LANG], `data-lv="0" aria-label="${esc(T().backFam)}"`); }
+    levels.forEach((lv, n) => { if (lv.chosen != null) { const i = lv.opts[lv.chosen].rep; step('#' + HEX[i], NAME[i], `data-lv="${n + 1}" aria-label="${esc(T().backRound(n + 1))}"`); } });
+    if (fine) fine.rounds.forEach((rd, n) => { if (rd.chosen != null) step('#' + rd.opts[rd.chosen].hex, '#' + rd.opts[rd.chosen].hex, `data-fr="${n}" aria-label="${esc(T().backNuance(n + 1))}"`); });
     if (result && !fine && !levels.length) step('#' + result.hex, NAME[result.ref]);
     t.innerHTML = parts.join('');
     t.hidden = !parts.length;
@@ -653,20 +790,20 @@ footer p { max-width: none; }
     $('meter-fill').style.width = pos(de) + '%';
     $('meter-jnd').style.left = pos(JND) + '%';
     cap.textContent = de <= JND
-      ? `Gemiddeld verschil tussen de tinten: ΔE ${nl(de)}, wat rond of onder de waarnemingsgrens ligt. Ga hier gerust op je eerste indruk af.`
-      : `Gemiddeld verschil tussen de tinten: ΔE ${nl(de)}. Het streepje staat op ΔE ${JND}, ongeveer de grens van wat een geoefend oog naast elkaar nog onderscheidt.`;
+      ? T().meterLow(nl(de))
+      : T().meterHigh(nl(de), JND);
   }
 
   function renderFamilies() {
     result = null; fam = null; levels = []; fine = null;
     grade(null);
-    head('Familie', 'Kies de familie waar je kleur bij hoort.', INTRO);
-    $('stats').textContent = `${(N || 31993).toLocaleString('nl-BE')} benoemde kleuren, verdeeld over ${FAMILIES.length} families`;
+    head(T().famTitle, T().famSub, T().intro);
+    $('stats').textContent = T().famStats((N || 31993).toLocaleString(LOC()), FAMILIES.length);
     setMeter(null);
     stage.innerHTML = `<div class="grid families">${FAMILIES.map(f => `
       <button class="chip" type="button" data-fam="${f.id}">
         <span class="sw" style="background:${f.bg || '#' + f.hex}"></span>
-        <span class="lab"><span class="nm">${f.label}</span><span class="cd"><span class="cnt">${N ? byFam[f.id].length.toLocaleString('nl-BE') + ' tinten' : '&nbsp;'}</span></span></span>
+        <span class="lab"><span class="nm">${esc(f.label[LANG])}</span><span class="cd"><span class="cnt">${N ? byFam[f.id].length.toLocaleString(LOC()) + ' ' + T().shades : '&nbsp;'}</span></span></span>
       </button>`).join('')}</div>`;
     renderTrail();
     clearHash();
@@ -678,11 +815,10 @@ footer p { max-width: none; }
     const last = lv.opts.every(o => o.members.length === 1);
     const prev = levels.length > 1 ? levels[levels.length - 2] : null;
     grade(prev ? HEX[prev.opts[prev.chosen].rep] : FAMILIES.find(f => f.id === fam).hex);
-    head(last ? 'Laatste naam' : `Ronde ${levels.length}`,
-      last ? 'Kies de benoemde kleur die het dichtst bij je kleur ligt.' : 'Kies de tint die het dichtst bij je kleur ligt.',
-      last ? 'Elke staal is nu één benoemde kleur. Daarna volgen nog twee rondes nuance voorbij de benoemde kleuren, die je ook kunt overslaan.'
-           : 'Het getal op elke staal geeft weer hoeveel kleuren achter die tint zitten.');
-    $('stats').textContent = `${lv.pool.length.toLocaleString('nl-BE')} kandidaten over`;
+    head(last ? T().lastTitle : T().round(levels.length),
+      last ? T().lastSub : T().roundSub,
+      last ? T().lastLead : T().roundLead);
+    $('stats').textContent = T().left(lv.pool.length.toLocaleString(LOC()));
     setMeter(spread(lv.opts));
     stage.innerHTML = `<div class="grid">${lv.opts.map((o, k) =>
       chipHTML(o.rep, k, o.members.length > 1 ? `<span class="cnt">${o.members.length}</span>` : '')).join('')}</div>`;
@@ -692,21 +828,22 @@ footer p { max-width: none; }
 
   function renderFine() {
     result = null;
-    const rd = fine.rounds[fine.rounds.length - 1], cfg = FINE[rd.step];
+    const rd = fine.rounds[fine.rounds.length - 1], cfg = FINE[rd.step], tx = T().fine[rd.step];
     grade(labToHex(rd.center));
-    head(cfg.title, cfg.sub, cfg.lead);
-    $('stats').textContent = `Vertrekpunt: ${NAME[fine.ref]}, #${HEX[fine.ref]}`;
+    head(tx.title, tx.sub, tx.lead);
+    $('stats').textContent = T().start(NAME[fine.ref], HEX[fine.ref]);
+    const ax = rd.step === 0 ? rd.axis.map(f => f ? T().toward(famLabel(f)) : T().otherHue) : rd.axis.map(k => T()[k]);
     setMeter(cfg.s * 100);
     stage.innerHTML = `<div class="fine">
-      <div class="fine-x"><span>&larr; ${rd.axis[0]}</span><span>${rd.axis[1]} &rarr;</span></div>
-      <div class="fine-y"><span>lichter</span><span>donkerder</span></div>
+      <div class="fine-x"><span>&larr; ${ax[0]}</span><span>${ax[1]} &rarr;</span></div>
+      <div class="fine-y"><span>${T().lighter}</span><span>${T().darker}</span></div>
       <div class="grid fine-grid">${rd.opts.map((o, k) => `
-        <button class="chip${o.center ? ' is-center' : ''}" type="button" data-f="${k}" aria-label="#${o.hex}${o.center ? ', het huidige middelpunt' : ''}">
+        <button class="chip${o.center ? ' is-center' : ''}" type="button" data-f="${k}" aria-label="#${o.hex}${o.center ? T().centerAria : ''}">
           <span class="sw" style="background:#${o.hex}"></span>
-          <span class="lab"><span class="cd"><span class="hx">#${o.hex}</span>${o.center ? '<span>midden</span>' : ''}</span></span>
+          <span class="lab"><span class="cd"><span class="hx">#${o.hex}</span>${o.center ? `<span>${T().center}</span>` : ''}</span></span>
         </button>`).join('')}</div>
     </div>
-    <div class="btn-row fine-skip"><button class="btn btn-line" type="button" id="btn-skip">Hou ${esc(NAME[fine.ref])}</button></div>`;
+    <div class="btn-row fine-skip"><button class="btn btn-line" type="button" id="btn-skip">${esc(T().keep(NAME[fine.ref]))}</button></div>`;
     renderTrail();
     clearHash();
   }
@@ -736,18 +873,19 @@ footer p { max-width: none; }
     const hex = R.hex.toUpperCase(), rgb = hexRgb(R.hex);
     const [h1, s1, l1] = hsl(rgb), [h2, s2, v2] = hsv(rgb), [c, m, y, k] = cmyk(rgb);
     const [lo, co, ho] = lch(...R.lab), [lL, la, lb] = cielab(R.hex);
-    const slug = NAME[R.ref].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kleur';
+    const slug = NAME[R.ref].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || T().slug;
+    const u = T().uses;
     return [
-      { k: 'HEX', v: '#' + hex, uit: 'web, Figma, Canva' },
-      { k: 'RGB', v: `rgb(${rgb.join(', ')})`, uit: '0 tot 255' },
-      { k: 'RGB 0–1', v: rgb.map(x => (x / 255).toFixed(3)).join(', '), uit: 'DaVinci, Blender' },
-      { k: 'HSL', v: `hsl(${h1}, ${s1}%, ${l1}%)`, uit: 'CSS' },
-      { k: 'HSB / HSV', v: `${h2}°, ${s2}%, ${v2}%`, uit: 'Photoshop, Figma' },
-      { k: 'CMYK', v: `${c}, ${m}, ${y}, ${k}`, uit: 'zonder drukprofiel' },
-      { k: 'CIELAB', v: `${fx(lL, 1)}, ${fx(la, 1)}, ${fx(lb, 1)}`, uit: 'D50' },
-      { k: 'OKLCH', v: `oklch(${fx(lo * 100, 1)}% ${fx(co, 3)} ${fx(ho, 1)})`, uit: 'modern CSS' },
-      { k: 'Tailwind', v: `bg-[#${hex}]`, uit: 'of text-, border-' },
-      { k: 'CSS-variabele', v: `--${slug}${R.exact ? '' : '-fijn'}: #${hex};`, uit: 'voor in je stylesheet', wide: true },
+      { k: 'HEX', v: '#' + hex, uit: u[0] },
+      { k: 'RGB', v: `rgb(${rgb.join(', ')})`, uit: u[1] },
+      { k: 'RGB 0–1', v: rgb.map(x => (x / 255).toFixed(3)).join(', '), uit: u[2] },
+      { k: 'HSL', v: `hsl(${h1}, ${s1}%, ${l1}%)`, uit: u[3] },
+      { k: 'HSB / HSV', v: `${h2}°, ${s2}%, ${v2}%`, uit: u[4] },
+      { k: 'CMYK', v: `${c}, ${m}, ${y}, ${k}`, uit: u[5] },
+      { k: 'CIELAB', v: `${fx(lL, 1)}, ${fx(la, 1)}, ${fx(lb, 1)}`, uit: u[6] },
+      { k: 'OKLCH', v: `oklch(${fx(lo * 100, 1)}% ${fx(co, 3)} ${fx(ho, 1)})`, uit: u[7] },
+      { k: 'Tailwind', v: `bg-[#${hex}]`, uit: u[8] },
+      { k: T().cssVar, v: `--${slug}${R.exact ? '' : T().fineSuffix}: #${hex};`, uit: u[9], wide: true },
     ];
   }
 
@@ -791,17 +929,17 @@ footer p { max-width: none; }
     const rondes = stage._rondes;
     const refLine = R.exact
       ? ''
-      : `${tuner && tuner.moved ? 'Afgesteld met het wiel.' : 'Fijnafgesteld vanuit de benoemde kleuren.'} De officiële naam die het dichtst ligt, is <strong>${esc(NAME[R.ref])}</strong> (#${HEX[R.ref].toUpperCase()}), op ΔE ${nl(R.dRef)}. ${R.dRef <= JND ? 'Naast elkaar zijn ze quasi niet van elkaar te onderscheiden, dus die naam mag je gerust gebruiken.' : 'Dat verschil is zichtbaar, wat betekent dat je kleur tussen de benoemde kleuren in ligt.'}`;
+      : `${tuner && tuner.moved ? T().tuned : T().fined} ${T().official(esc(NAME[R.ref]), HEX[R.ref].toUpperCase(), nl(R.dRef))} ${R.dRef <= JND ? T().jndYes : T().jndNo}`;
 
-    head('Jouw kleur', R.exact ? `${NAME[R.ref]}, #${HEXU}.` : `#${HEXU}, dichtst bij ${NAME[R.ref]}.`,
-      rondes ? `Gevonden in ${rondes} ${rondes === 1 ? 'ronde' : 'rondes'}.` : '');
+    head(T().yours, R.exact ? T().subExact(NAME[R.ref], HEXU) : T().subNear(HEXU, NAME[R.ref]),
+      rondes ? T().foundIn(rondes) : '');
 
     $('res-hero').innerHTML = `
       <div class="hero-sw" id="hero-sw" style="background:#${R.hex};color:${ink}">
-        <div class="eyebrow" id="hero-eyebrow">${f}${R.exact ? (GOOD[R.ref] ? ' · gangbare naam' : ' · benoemde kleur') : ' · fijnafgesteld'}</div>
+        <div class="eyebrow" id="hero-eyebrow">${f}${R.exact ? (GOOD[R.ref] ? T().common : T().named) : T().fineTuned}</div>
         <div>
           <h2 id="hero-name">${esc(NAME[R.ref])}</h2>
-          <div class="hx" id="hero-hx">#${HEXU}${R.exact ? '' : ` · ΔE ${nl(R.dRef)} van de benoemde kleur`}</div>
+          <div class="hx" id="hero-hx">#${HEXU}${R.exact ? '' : T().fromNamed(nl(R.dRef))}</div>
         </div>
       </div>
       ${refLine ? `<p class="ref-line">${refLine}</p>` : ''}`;
@@ -809,40 +947,40 @@ footer p { max-width: none; }
     $('res-rest').innerHTML = `
       <section>
         <div class="block-head">
-          <h3>Je kleur in code</h3>
+          <h3>${T().codeHead}</h3>
           <div class="btn-row">
-            <button class="btn" type="button" data-copy-all>Kopieer alles</button>
-            <button class="btn btn-line" type="button" id="btn-again">Nog een kleur zoeken</button>
+            <button class="btn" type="button" data-copy-all>${T().copyAll}</button>
+            <button class="btn btn-line" type="button" id="btn-again">${T().again}</button>
           </div>
         </div>
-        <p class="block-lead">Elke notatie is apart te kopiëren, zodat je de kleur meteen in een ander project kunt gebruiken. Kopieer alles zet ze samen in één tekstblok, met de naam erbij.</p>
+        <p class="block-lead">${T().codeLead}</p>
         <dl class="codes">${defs.map((d, n) => `
           <div class="${d.wide ? 'wide' : ''}">
             <dt><span>${d.k}</span><small>${d.uit}</small></dt>
-            <dd><code id="code-${n}">${esc(d.v)}</code><button class="btn btn-line btn-klein" type="button" data-copy="${n}">Kopieer</button></dd>
+            <dd><code id="code-${n}">${esc(d.v)}</code><button class="btn btn-line btn-klein" type="button" data-copy="${n}">${T().copy}</button></dd>
           </div>`).join('')}
         </dl>
-        <p class="note">CMYK is hier rekenkundig omgezet, zonder drukprofiel. Voor drukwerk vraag je dus best een proefdruk aan je drukker. CIELAB gebruikt wit punt D50, zoals Photoshop en de meeste drukprogramma's.${dupes.length ? ` Dezelfde kleurcode staat in de lijst ook onder: ${dupes.slice(0, 4).map(esc).join(', ')}.` : ''}</p>
+        <p class="note">${T().cmykNote}${dupes.length ? T().dupes(dupes.slice(0, 4).map(esc).join(', ')) : ''}</p>
       </section>
 
       <div class="cols">
         <section>
-          <p class="label">Dichtstbijzijnde CSS-kleur</p>
+          <p class="label">${T().cssHead}</p>
           <div class="compare">
-            <div style="background:#${R.hex};color:${ink}">jouw kleur</div>
+            <div style="background:#${R.hex};color:${ink}">${T().yourLc}</div>
             <div style="background:#${cssH};color:${inkFor(cssH)}">${cssN}</div>
           </div>
-          <p class="note">De standaardkleur uit de webspecificatie die het dichtst ligt, is <strong>${cssN}</strong>, op ΔE ${nl(cssD)}. ${cssD <= JND ? 'Naast elkaar zijn ze quasi niet van elkaar te onderscheiden.' : cssD < 8 ? 'Die is verwant, al zie je het verschil.' : 'Je kleur heeft dus geen eenvoudige standaardnaam.'}</p>
+          <p class="note">${T().cssNote(cssN, nl(cssD))} ${cssD <= JND ? T().cssSame : cssD < 8 ? T().cssNear : T().cssFar}</p>
         </section>
         <section>
-          <p class="label">Naaste benoemde kleuren</p>
+          <p class="label">${T().nbHead}</p>
           <ul class="nb">${nb.map(([j, d]) => `<li><button type="button" data-goto="${j}">
             <span class="dot" style="background:#${HEX[j]}"></span><span class="n">${esc(NAME[j])}</span><span class="d">ΔE ${nl(d * 100)}</span></button></li>`).join('')}</ul>
-          <p class="note">Twijfel je, dan opent een klik op een buur die kleur, met het wiel er opnieuw rond.</p>
+          <p class="note">${T().nbNote}</p>
         </section>
       </div>`;
     stage._defs = defs;
-    stage._name = R.exact ? NAME[R.ref] : `#${HEXU} (dichtst bij ${NAME[R.ref]})`;
+    stage._name = R.exact ? NAME[R.ref] : T().copyName(HEXU, NAME[R.ref]);
     setHash('hex-' + R.hex);
   }
 
@@ -860,33 +998,33 @@ footer p { max-width: none; }
   function tunerHTML() {
     return `<section class="tuner" aria-labelledby="tuner-h">
       <div class="block-head">
-        <h3 id="tuner-h">Speel met je kleur</h3>
-        <div class="btn-row"><button class="btn btn-line" type="button" id="tuner-reset" disabled>Terug naar gevonden kleur</button></div>
+        <h3 id="tuner-h">${T().tunerHead}</h3>
+        <div class="btn-row"><button class="btn btn-line" type="button" id="tuner-reset" disabled>${T().tunerReset}</button></div>
       </div>
       <p class="block-lead" id="tuner-lead"></p>
       <div class="tuner-body">
         <div class="wheel-area">
           <div class="wheel-wrap" id="wheel-wrap">
-            <canvas id="wheel" tabindex="0" role="slider" aria-label="Kleurtoon en verzadiging"></canvas>
+            <canvas id="wheel" tabindex="0" role="slider" aria-label="${T().wheelAria}"></canvas>
             <span class="wl" id="wl-l"></span><span class="wl" id="wl-r"></span>
             <span class="wl" id="wl-t"></span><span class="wl" id="wl-b"></span>
           </div>
-          <p class="note wheel-note">Het gedempte deel valt buiten wat een gewoon scherm (sRGB) kan tonen. Sleep je daarheen, dan neemt de kleur de dichtstbijzijnde toonbare variant.</p>
+          <p class="note wheel-note">${T().wheelNote}</p>
         </div>
         <div class="tuner-side">
           <div class="pair">
-            <div id="pair-a"><span>gevonden</span></div>
-            <div id="pair-b"><span>aangepast</span></div>
+            <div id="pair-a"><span>${T().found}</span></div>
+            <div id="pair-b"><span>${T().adjusted}</span></div>
           </div>
           <div class="slider">
-            <div class="slider-head"><label for="tuner-l">Helderheid</label><span id="tuner-l-val">0</span></div>
+            <div class="slider-head"><label for="tuner-l">${T().lightness}</label><span id="tuner-l-val">0</span></div>
             <input type="range" id="tuner-l" min="-80" max="80" step="1" value="0">
-            <div class="slider-ends"><span>donkerder</span><span>lichter</span></div>
+            <div class="slider-ends"><span>${T().darker}</span><span>${T().lighter}</span></div>
           </div>
           <dl class="readout">
             <div><dt>HEX</dt><dd id="ro-hex"></dd></div>
-            <div><dt>Afstand tot gevonden kleur</dt><dd id="ro-de"></dd></div>
-            <div><dt>Dichtste naam</dt><dd id="ro-name"></dd></div>
+            <div><dt>${T().roDist}</dt><dd id="ro-de"></dd></div>
+            <div><dt>${T().roName}</dt><dd id="ro-name"></dd></div>
           </dl>
         </div>
       </div>
@@ -902,14 +1040,12 @@ footer p { max-width: none; }
       cMin: disc ? 0 : Math.max(0, C0 - T_C), cMax: disc ? Math.max(0.06, C0 + 0.03) : C0 + T_C,
       field: null, geo: null, raf: 0,
     };
-    $('tuner-lead').textContent = disc
-      ? 'Je kleur ligt dicht bij grijs, dus het wiel toont een volle schijf: in het midden neutraal, naar de rand toe een lichte zweem van elke kleurtoon. Sleep het rondje of gebruik de pijltjes. De codes hieronder volgen mee.'
-      : 'Het wiel toont enkel de kleuren rond je eigen kleur: links en rechts schuift de kleurtoon, naar buiten wordt de kleur voller en naar binnen zachter. Sleep het rondje of gebruik de pijltjes. De codes hieronder volgen mee.';
-    if (disc) { tuner.labels = ['', '', 'meer kleur', 'neutraal']; }
+    $('tuner-lead').textContent = disc ? T().leadDisc : T().leadSector;
+    if (disc) { tuner.labels = ['', '', T().moreColor, T().neutral]; }
     else {
       const probe = d => { const C3 = Math.max(C0, 0.08), h3 = (h0 + d) * Math.PI / 180; return familyOf(L0, C3 * Math.cos(h3), C3 * Math.sin(h3)); };
       const self = familyOf(...R.lab), left = probe(-T_HUE * 1.4), right = probe(T_HUE * 1.4);
-      tuner.labels = ['← ' + (left !== self ? famLabel(left) : 'tint'), (right !== self ? famLabel(right) : 'tint') + ' →', 'voller', 'zachter'];
+      tuner.labels = ['← ' + (left !== self ? famLabel(left) : T().hue), (right !== self ? famLabel(right) : T().hue) + ' →', T().richer, T().softer];
     }
     ['wl-l', 'wl-r', 'wl-t', 'wl-b'].forEach((id, n) => { $(id).textContent = tuner.labels[n]; $(id).hidden = !tuner.labels[n]; });
     $('pair-a').style.background = '#' + R.hex; $('pair-a').style.color = inkFor(R.hex);
@@ -1004,6 +1140,16 @@ footer p { max-width: none; }
   const ENC = (() => { const t = new Uint8ClampedArray(4097); for (let i = 0; i <= 4096; i++) { const v = i / 4096; t[i] = Math.round((v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055) * 255); } return t; })();
   const enc8 = v => ENC[v <= 0 ? 0 : v >= 1 ? 4096 : (v * 4096) | 0];
 
+  // De achtergrondkleur als sRGB-bytes. getComputedStyle geeft die in oklch() of color()
+  // terug zodra het accent meekleurt, dus laten we het canvas zelf de omzetting doen.
+  function bgRgb() {
+    const c = document.createElement('canvas'); c.width = c.height = 1;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.fillStyle = '#808080'; x.fillStyle = getComputedStyle(document.body).backgroundColor;
+    x.fillRect(0, 0, 1, 1);
+    return Array.from(x.getImageData(0, 0, 1, 1).data.slice(0, 3));
+  }
+
   // q = resolutie van het kleurveld ten opzichte van css-pixels (1 in rust, lager tijdens het schuiven)
   function renderField(q = 1) {
     const g = tuner.geo, dpr = tuner.dpr;
@@ -1011,12 +1157,16 @@ footer p { max-width: none; }
     const small = document.createElement('canvas'); small.width = fw; small.height = fh;
     const sctx = small.getContext('2d'), img = sctx.createImageData(fw, fh), px = img.data;
     const Lv = tL();
-    const bg = (getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g) || [20, 20, 20]).slice(0, 3).map(Number);
+    const bg = bgRgb();
     const ok = new Uint8Array(fw * fh);
-    const sample = (x, y) => {   // x, y in veldpixels; geeft lineaire rgb
+    const labAt = (x, y) => {   // x, y in veldpixels
       const hc = pixToHC(g, x / q, y / q, true), hr = hc[0] * Math.PI / 180;
-      return labToLinear([Lv, hc[1] * Math.cos(hr), hc[1] * Math.sin(hr)]);
+      return [Lv, hc[1] * Math.cos(hr), hc[1] * Math.sin(hr)];
     };
+    const sample = (x, y) => labToLinear(labAt(x, y));
+    // buiten het schermbereik: de dichtstbijzijnde toonbare kleur bij dezelfde kleurtoon,
+    // in plaats van per kanaal afgekapte waarden (die verschuiven de kleurtoon)
+    const shown = (x, y) => { const lab = labAt(x, y), rgb = labToLinear(lab); return inGamut(rgb) ? rgb : labToLinear(toGamut(lab)); };
     const write = (o, rgb, cover) => {
       // cover = aandeel binnen het schermbereik; daarbuiten gedempt naar de achtergrond
       const k = 0.35 + 0.65 * cover;
@@ -1027,9 +1177,9 @@ footer p { max-width: none; }
     };
     for (let y = 0; y < fh; y++) {
       for (let x = 0; x < fw; x++) {
-        const rgb = sample(x + 0.5, y + 0.5), i = y * fw + x;
+        const lab = labAt(x + 0.5, y + 0.5), rgb = labToLinear(lab), i = y * fw + x;
         ok[i] = inGamut(rgb) ? 1 : 0;
-        write(i * 4, rgb, ok[i]);
+        write(i * 4, ok[i] ? rgb : labToLinear(toGamut(lab)), ok[i]);
       }
     }
     // De grens van het schermbereik: elke pixel op die grens 4 x 4 keer bemonsteren,
@@ -1040,7 +1190,7 @@ footer p { max-width: none; }
         if ((x > 0 && ok[i - 1] !== v) || (x < fw - 1 && ok[i + 1] !== v) || (y > 0 && ok[i - fw] !== v) || (y < fh - 1 && ok[i + fw] !== v)) {
           let inside = 0;
           for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++) if (inGamut(sample(x + (sx + 0.5) / 4, y + (sy + 0.5) / 4))) inside++;
-          write(i * 4, sample(x + 0.5, y + 0.5), inside / 16);
+          write(i * 4, shown(x + 0.5, y + 0.5), inside / 16);
         }
       }
     }
@@ -1101,16 +1251,16 @@ footer p { max-width: none; }
       const exact = HEX[ref] === hex, HU = hex.toUpperCase();
       hs.style.background = '#' + hex; hs.style.color = inkFor(hex);
       $('hero-name').textContent = NAME[ref];
-      $('hero-hx').textContent = '#' + HU + (exact ? '' : ` · ΔE ${nl(dn * 100)} van de benoemde kleur`);
-      $('hero-eyebrow').textContent = famLabel(familyOf(...lab2)) + (exact ? (GOOD[ref] ? ' · gangbare naam' : ' · benoemde kleur') : ' · fijnafgesteld');
-      $('sub').textContent = exact ? `${NAME[ref]}, #${HU}.` : `#${HU}, dichtst bij ${NAME[ref]}.`;
+      $('hero-hx').textContent = '#' + HU + (exact ? '' : T().fromNamed(nl(dn * 100)));
+      $('hero-eyebrow').textContent = famLabel(familyOf(...lab2)) + (exact ? (GOOD[ref] ? T().common : T().named) : T().fineTuned);
+      $('sub').textContent = exact ? T().subExact(NAME[ref], HU) : T().subNear(HU, NAME[ref]);
     }
     $('ro-hex').textContent = '#' + hex.toUpperCase();
     $('ro-de').textContent = 'ΔE ' + nl(de);
     $('ro-name').textContent = `${NAME[ref]} (ΔE ${nl(dn * 100)})`;
     $('tuner-l-val').textContent = (tuner.dL >= 0 ? '+' : '') + Math.round(tuner.dL * 100);
     $('tuner-reset').disabled = !tuner.moved;
-    $('wheel').setAttribute('aria-valuetext', `#${hex.toUpperCase()}, ΔE ${nl(de)} van je gevonden kleur`);
+    $('wheel').setAttribute('aria-valuetext', T().ariaVal(hex.toUpperCase(), nl(de)));
     // de schuif toont zelf het verloop van donker naar licht van de huidige kleur
     const sl = $('tuner-l'), hc = [tuner.C * Math.cos(rad(tuner.h)), tuner.C * Math.sin(rad(tuner.h))];
     const stops = [-1, -0.5, 0, 0.5, 1].map(f => '#' + labToHex([Math.min(1, Math.max(0, tuner.L0 + f * T_L)), hc[0], hc[1]]));
@@ -1168,10 +1318,10 @@ footer p { max-width: none; }
   // ---------- kopiëren ----------
   async function copy(text, btn, selectEl) {
     const old = btn.textContent;
-    try { await navigator.clipboard.writeText(text); btn.textContent = 'Gekopieerd'; }
+    try { await navigator.clipboard.writeText(text); btn.textContent = T().copied; }
     catch (e) {
       if (selectEl) { const r = document.createRange(); r.selectNodeContents(selectEl); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-      btn.textContent = 'Geselecteerd';
+      btn.textContent = T().selected;
     }
     setTimeout(() => { btn.textContent = old; }, 1600);
   }
@@ -1281,9 +1431,40 @@ footer p { max-width: none; }
     if (e.key === 'Escape' && (fam || result)) { e.preventDefault(); back(); }
   });
 
+  // ---------- taal wisselen ----------
+  function applyStatic() {
+    const t = T();
+    root.lang = LANG;
+    document.title = t.site;
+    const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', t.desc);
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t[el.dataset.i18n]; });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t[el.dataset.i18nHtml]; });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t[el.dataset.i18nTitle]; });
+    $('lang').setAttribute('aria-label', t.langGroup);
+    $('lang').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  }
+  function rerender() {
+    if (result) {
+      // een afstelling met het wiel blijft behouden
+      const keep = tuner && tuner.moved ? { dL: tuner.dL, h: tuner.h, C: tuner.C } : null;
+      renderResult(tuner ? tuner.base : result);
+      if (keep) { Object.assign(tuner, keep); $('tuner-l').value = Math.round(keep.dL * 1000); renderField(1); tunerUpdate(true); }
+    } else if (fine) renderFine();
+    else if (levels.length) renderLevel();
+    else renderFamilies();
+  }
+  $('lang').addEventListener('click', e => {
+    const b = e.target.closest('button[data-lang]');
+    if (!b || b.dataset.lang === LANG) return;
+    LANG = b.dataset.lang;
+    try { localStorage.setItem('mwk-lang', LANG); } catch (err) {}
+    applyStatic(); rerender();
+  });
+
+  applyStatic();
   renderFamilies();
   ready.then(() => { booted = true; if (!fromHash()) renderFamilies(); })
-    .catch(err => { stage.insertAdjacentHTML('beforeend', `<p class="loading">De kleurenlijst kon niet laden (${esc(err.message)}). Herlaad de pagina om het opnieuw te proberen.</p>`); });
+    .catch(err => { stage.insertAdjacentHTML('beforeend', `<p class="loading">${T().loadErr(esc(err.message))}</p>`); });
 })();
 </script>
 </body>

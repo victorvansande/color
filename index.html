@@ -1095,6 +1095,16 @@ footer p { max-width: none; }
     const [[ref, dn]] = nearestLab(lab2, 1);
     tuner.moved = hex !== tuner.base.hex;
     $('pair-b').style.background = '#' + hex; $('pair-b').style.color = inkFor(hex);
+    // de grote kleurvlak bovenaan volgt live mee
+    const hs = $('hero-sw');
+    if (hs) {
+      const exact = HEX[ref] === hex, HU = hex.toUpperCase();
+      hs.style.background = '#' + hex; hs.style.color = inkFor(hex);
+      $('hero-name').textContent = NAME[ref];
+      $('hero-hx').textContent = '#' + HU + (exact ? '' : ` · ΔE ${nl(dn * 100)} van de benoemde kleur`);
+      $('hero-eyebrow').textContent = famLabel(familyOf(...lab2)) + (exact ? (GOOD[ref] ? ' · gangbare naam' : ' · benoemde kleur') : ' · fijnafgesteld');
+      $('sub').textContent = exact ? `${NAME[ref]}, #${HU}.` : `#${HU}, dichtst bij ${NAME[ref]}.`;
+    }
     $('ro-hex').textContent = '#' + hex.toUpperCase();
     $('ro-de').textContent = 'ΔE ' + nl(de);
     $('ro-name').textContent = `${NAME[ref]} (ΔE ${nl(dn * 100)})`;

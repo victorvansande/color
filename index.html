@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mijn Ware Kleur</title>
+<meta name="description" content="Vind de exacte tint en naam van je lievelingskleur: van zestien kleurfamilies via bijna 32.000 benoemde kleuren tot een exacte HEX-code.">
+<meta name="theme-color" content="#efefed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1d1f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23e0a870'/%3E%3Crect x='2' y='19' width='28' height='11' rx='0' fill='%23fffcf8'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Libre+Franklin:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* basis die de artifact-omgeving anders zelf meegaf */
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+
+/* Ontwerp: dezelfde regels als de cv-site. Eén accent dat "gegradeerd" wordt
+   naar het beeld, hier naar de kleur die je net koos, zoals je in DaVinci een
+   scène op één referentiebeeld afstemt. De achtergrond krijgt slechts een zweem
+   van die tint (chroma onder 0,01), zodat de stalen zelf niet verkleuren.
+   Indeling: sectiekop op een raster van 12 (titel links, tekst rechts), daaronder
+   de stalen, op het einde de kleur met al haar codes. */
+:root {
+  --r-xs: 4px; --r-s: 6px; --r-m: 10px; --r-l: 12px; --r-xl: 16px;
+  --font-head: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font: "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+
+  /* gezet door het script op basis van de gekozen kleur; standaard het goud van de hero */
+  --hue: 62;
+  --acc-donker: oklch(78% 0.1 62);
+  --acc-licht: oklch(50% 0.1 62);
+
+  --g-bg: oklch(97% 0.006 var(--hue));
+  --g-surf: oklch(99.4% 0.003 var(--hue));
+  --g-ink: oklch(21% 0.01 var(--hue));
+  --g-soft: oklch(38% 0.012 var(--hue));
+  --g-dim: oklch(52% 0.01 var(--hue));
+  --g-line: oklch(88% 0.008 var(--hue));
+  --g-acc: var(--acc-licht);
+  --swatch-ink-light: #141414;
+  --swatch-ink-dark: #fafafa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --g-bg: oklch(15.5% 0.008 var(--hue));
+    --g-surf: oklch(19.5% 0.009 var(--hue));
+    --g-ink: oklch(93% 0.008 var(--hue));
+    --g-soft: oklch(81% 0.01 var(--hue));
+    --g-dim: oklch(66% 0.01 var(--hue));
+    --g-line: oklch(30% 0.012 var(--hue));
+    --g-acc: var(--acc-donker);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --g-bg: oklch(15.5% 0.008 var(--hue));
+  --g-surf: oklch(19.5% 0.009 var(--hue));
+  --g-ink: oklch(93% 0.008 var(--hue));
+  --g-soft: oklch(81% 0.01 var(--hue));
+  --g-dim: oklch(66% 0.01 var(--hue));
+  --g-line: oklch(30% 0.012 var(--hue));
+  --g-acc: var(--acc-donker);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, dl, dd, ul { margin: 0; }
+body {
+  background: var(--g-bg);
+  color: var(--g-ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+  /* de gradering is bewust traag, zoals bij de foto's op de cv-site */
+  transition: background-color 1s var(--ease), color 1s var(--ease);
+}
+.wrap { max-width: 1120px; margin: 0 auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+a:hover { color: var(--g-acc); }
+:focus-visible { outline: 2px solid var(--g-acc); outline-offset: 3px; }
+a, button { touch-action: manipulation; -webkit-tap-highlight-color: color-mix(in srgb, var(--g-acc) 22%, transparent); }
+
+/* ---------- Balk bovenaan ---------- */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; border-bottom: 1px solid var(--g-line); }
+.brand { font-family: var(--font-head); font-weight: 800; font-size: 1.35rem; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.bar-right { display: flex; gap: 8px; }
+
+/* ---------- Knoppen (met de Grainient uit de cv-site) ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  background: var(--g-ink); color: var(--g-bg); border: 1px solid var(--g-ink); border-radius: var(--r-s);
+  font-weight: 600; font-size: .92rem; text-decoration: none; white-space: nowrap;
+  transition: background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+}
+.btn-line { background: transparent; color: var(--g-ink); border-color: color-mix(in srgb, var(--g-ink) 35%, transparent); }
+.btn-klein { min-height: 32px; padding: 0 11px; font-size: .8rem; font-weight: 500; }
+.btn-klein::after { content: ""; position: absolute; inset: -6px -3px; }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn {
+  position: relative; isolation: isolate;
+  --gr-diep: color-mix(in oklab, var(--g-acc) 70%, #000);
+  --gr-licht: color-mix(in oklab, var(--g-acc) 74%, #fff);
+}
+.btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity .3s var(--ease);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.65'/%3E%3C/svg%3E"),
+    radial-gradient(circle at var(--mx, 30%) var(--my, 50%), var(--gr-licht) 0, transparent 46%),
+    radial-gradient(120% 160% at 100% 100%, var(--gr-diep) 0, transparent 62%),
+    linear-gradient(60deg, var(--gr-diep) 0%, var(--g-acc) 34%, var(--gr-licht) 52%, var(--g-acc) 70%, var(--gr-diep) 100%);
+  background-size: 160px 160px, 100% 100%, 170% 170%, 260% 100%;
+  background-blend-mode: soft-light, normal, normal, normal;
+  animation: grain-drijf 7s ease-in-out infinite alternate paused;
+}
+@media (hover: hover) {
+  .btn:not(:disabled):hover { color: var(--g-bg); border-color: var(--gr-diep); transition-duration: .14s; }
+  .btn:not(:disabled):hover::before { opacity: 1; animation-play-state: running; transition-duration: .14s; }
+}
+@keyframes grain-drijf { from { background-position: 0 0, 0 0, 0% 0%, 0% 50%; } to { background-position: 48px -32px, 0 0, 100% 100%, 100% 50%; } }
+
+/* ---------- Sectiekop ---------- */
+.sec-head {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 16px;
+  padding-top: 44px; margin-bottom: 36px; align-items: start;
+}
+.sec-head > :first-child { grid-column: 1 / span 4; }
+.sec-head > :last-child { grid-column: 5 / span 8; padding-top: 6px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* geen enkel woord mag breder worden dan de linkerkolom */
+.sec-title {
+  overflow-wrap: anywhere;
+  font-family: var(--font-head); font-weight: 800; font-size: clamp(3rem, 7vw, 6rem);
+  line-height: .84; text-transform: uppercase; color: var(--g-acc); letter-spacing: .005em;
+  text-wrap: balance; transition: color 1s var(--ease);
+}
+.sec-sub { font-weight: 600; font-size: clamp(1.25rem, 2.1vw, 1.6rem); line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+.sec-lead { color: var(--g-soft); max-width: 66ch; }
+.label { font-size: .74rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--g-acc); }
+
+/* route en meter */
+.trail { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 30px; }
+.trail .step { width: 30px; height: 30px; border-radius: var(--r-xs); border: 1px solid var(--g-line); padding: 0; position: relative; }
+.trail button.step { transition: transform .3s var(--ease); }
+.trail button.step::after { content: ""; position: absolute; inset: -7px -3px; }
+@media (hover: hover) { .trail button.step:hover { transform: translateY(-2px); transition-duration: .14s; } }
+.trail .sep { width: 10px; height: 1px; background: var(--g-line); }
+.stats { font-size: .88rem; color: var(--g-dim); font-variant-numeric: tabular-nums; }
+.meter { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--g-dim); }
+.meter .track { position: relative; height: 4px; border-radius: 2px; background: var(--g-line); }
+.meter .fill { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--g-acc); transition: width .9s var(--ease), background-color 1s var(--ease); }
+.meter .jnd { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--g-ink); }
+.meter-cap { font-size: .86rem; color: var(--g-soft); max-width: 66ch; }
+
+/* ---------- Stalen ---------- */
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.chip {
+  display: flex; flex-direction: column; text-align: left; min-width: 0;
+  border: 1px solid var(--g-line); background: var(--g-surf); border-radius: var(--r-m);
+  padding: 0; overflow: hidden;
+  transition: transform .3s var(--ease), border-color .3s var(--ease), background-color 1s var(--ease);
+}
+@media (hover: hover) {
+  .chip:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--g-ink) 45%, var(--g-line)); transition-duration: .14s, .14s, 1s; }
+}
+.chip .sw { aspect-ratio: 4 / 3; width: 100%; }
+.grid.families .chip .sw { aspect-ratio: 16 / 9; }
+.chip .lab { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.chip .nm { font-weight: 600; font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; }
+.grid.families .chip .nm { font-family: var(--font-head); font-weight: 800; font-size: 1.45rem; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
+.chip .cd { font-size: .78rem; color: var(--g-dim); display: flex; justify-content: space-between; gap: 6px; font-variant-numeric: tabular-nums; }
+.chip .cd .hx { font-family: var(--font-code); font-size: .74rem; }
+.hint { color: var(--g-dim); font-size: .86rem; margin-top: 16px; }
+
+/* ---------- Resultaat ---------- */
+.result { display: flex; flex-direction: column; gap: 40px; }
+.hero-sw {
+  border-radius: var(--r-l); min-height: 300px; padding: 24px 26px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
+  border: 1px solid var(--g-line);
+}
+.hero-sw .eyebrow { font-size: .74rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .82; }
+.hero-sw h2 {
+  font-family: var(--font-head); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(3rem, 9vw, 7rem); line-height: .86; letter-spacing: .005em; text-wrap: balance; overflow-wrap: anywhere;
+}
+.hero-sw .hx { font-family: var(--font-code); font-size: 1rem; margin-top: 12px; opacity: .88; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.block-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 4px; }
+.block-head h3 { font-family: var(--font-head); font-weight: 800; font-size: clamp(2rem, 4vw, 3rem); line-height: .9; text-transform: uppercase; color: var(--g-acc); }
+.block-lead { color: var(--g-soft); font-size: .92rem; max-width: 66ch; margin-top: 8px; }
+
+/* de codes: elk item onder een dun lijntje, zoals "In één oogopslag" op de cv-site */
+.codes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-top: 14px; }
+.codes > div { padding: 16px 0 18px; border-top: 1px solid var(--g-line); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.codes dt { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--g-dim); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.codes dt small { letter-spacing: .04em; text-transform: none; font-size: .74rem; }
+.codes dd { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.codes code { font-family: var(--font-code); font-size: .9rem; overflow-wrap: anywhere; user-select: all; min-width: 0; }
+.codes .wide { grid-column: 1 / -1; }
+.note { font-size: .82rem; color: var(--g-dim); margin-top: 10px; max-width: 72ch; }
+
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--r-m); overflow: hidden; border: 1px solid var(--g-line); margin-top: 14px; }
+.compare div { height: 88px; display: flex; align-items: flex-end; padding: 8px 10px; font-size: .78rem; font-family: var(--font-code); }
+.nb { list-style: none; padding: 0; margin-top: 14px; display: flex; flex-direction: column; }
+.nb li { border-top: 1px solid var(--g-line); }
+.nb button {
+  width: 100%; display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center;
+  border: 0; background: none; padding: 8px 2px; text-align: left; min-height: 44px;
+}
+@media (hover: hover) { .nb button:hover .n { color: var(--g-acc); } }
+.nb .dot { width: 30px; height: 30px; border-radius: var(--r-xs); border: 1px solid var(--g-line); }
+.nb .n { font-size: .95rem; overflow-wrap: anywhere; }
+.nb .d { font-family: var(--font-code); font-size: .78rem; color: var(--g-dim); font-variant-numeric: tabular-nums; }
+
+footer { margin-top: 64px; border-top: 1px solid var(--g-line); padding-top: 20px; color: var(--g-dim); font-size: .84rem; display: flex; flex-direction: column; gap: 10px; }
+footer p { max-width: none; }
+.loading { color: var(--g-dim); font-size: .88rem; margin-top: 12px; }
+
+@media (max-width: 860px) {
+  .sec-head { grid-template-columns: minmax(0, 1fr); padding-top: 32px; }
+  .sec-head > :first-child, .sec-head > :last-child { grid-column: 1 / -1; padding-top: 0; }
+  .codes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .grid { gap: 8px; }
+  .chip .lab { padding: 7px 8px 9px; }
+  .chip .nm { font-size: .8rem; }
+  .chip .cd { font-size: .7rem; }
+  .chip .cd .cnt { display: none; }
+  .codes { grid-template-columns: minmax(0, 1fr); }
+  .brand { font-size: 1.15rem; }
+  .bar-right .btn { padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body, .sec-title, .chip, .meter .fill, .trail button.step, .btn, .btn::before { transition: none; animation: none; }
+  .chip:hover, .trail button.step:hover { transform: none; }
+}
+
+/* fijnafstelling: 3 x 3 rond een middelpunt, met de assen erbij */
+.grid.families { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fine { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: ". x" "y g"; gap: 10px 12px; }
+.fine-x { grid-area: x; display: flex; justify-content: space-between; }
+.fine-y { grid-area: y; display: flex; flex-direction: column; justify-content: space-between; writing-mode: vertical-rl; transform: rotate(180deg); flex-direction: column-reverse; }
+.fine-x, .fine-y { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--g-dim); }
+.fine-grid { grid-area: g; }
+.fine-grid .chip .sw { aspect-ratio: 16 / 10; }
+.chip.is-center { border-color: var(--g-ink); }
+.fine-skip { margin-top: 18px; }
+.ref-line { color: var(--g-soft); max-width: 72ch; }
+.ref-line strong { color: var(--g-ink); font-weight: 600; }
+@media (max-width: 520px) {
+  .grid.families { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.families .chip .sw { aspect-ratio: 16 / 9; }
+  .fine-grid .chip .cd span:not(.hx) { display: none; }
+}
+
+/* het wiel */
+#res-hero { display: flex; flex-direction: column; gap: 14px; }
+.tuner { padding-top: 8px; }
+.tuner-body {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-areas: "wheel side";
+  gap: 48px; margin-top: 26px; align-items: center;
+}
+.wheel-area { grid-area: wheel; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.tuner-side { grid-area: side; min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+.wheel-wrap { position: relative; min-width: 0; padding: 30px 0 34px; }
+#wheel { display: block; margin: 0 auto; max-width: 100%; touch-action: none; cursor: grab; border-radius: var(--r-l); }
+#wheel.is-drag { cursor: grabbing; }
+#wheel:focus-visible { outline: 2px solid var(--g-acc); outline-offset: 6px; }
+.wl {
+  position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+  font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--g-dim);
+}
+#wl-l { text-align: right; }
+#wl-r { text-align: left; }
+.wheel-note { margin: 0; text-align: center; max-width: none; padding: 0 8px; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--r-l); overflow: hidden; }
+.pair div { height: 150px; display: flex; align-items: flex-end; padding: 10px 12px; font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; transition: background-color .14s linear; }
+
+.slider-head { display: flex; justify-content: space-between; align-items: baseline; font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--g-dim); }
+.slider-head span { font-family: var(--font-code); font-weight: 500; letter-spacing: 0; font-size: .82rem; color: var(--g-ink); font-variant-numeric: tabular-nums; }
+.slider input { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; margin: 8px 0 2px; background: transparent; cursor: pointer; }
+.slider input:focus-visible { outline: 2px solid var(--g-acc); outline-offset: 4px; border-radius: var(--r-s); }
+.slider input::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--track, var(--g-line)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-ink) 12%, transparent); }
+.slider input::-moz-range-track { height: 12px; border-radius: 6px; background: var(--track, var(--g-line)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-ink) 12%, transparent); }
+.slider input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -6px; border-radius: 50%;
+  background: var(--thumb, #fff); border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.3);
+}
+.slider input::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--thumb, #fff); border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.3);
+}
+.slider-ends { display: flex; justify-content: space-between; font-size: .78rem; color: var(--g-dim); }
+
+.readout { display: flex; flex-direction: column; }
+.readout div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--g-line); }
+.readout dt { font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--g-dim); }
+.readout dd { font-family: var(--font-code); font-size: .86rem; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 860px) {
+  .tuner-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "wheel" "side"; gap: 28px; }
+  .pair div { height: 96px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="brand">Mijn Ware Kleur</div>
+    <div class="bar-right">
+      <button class="btn btn-line" id="btn-back" type="button" disabled>Terug</button>
+      <button class="btn btn-line" id="btn-reset" type="button">Opnieuw</button>
+    </div>
+  </header>
+
+  <section class="sec-head" aria-live="polite">
+    <h1 class="sec-title" id="title">Familie</h1>
+    <div>
+      <p class="sec-sub" id="sub">Kies de familie waar je kleur bij hoort.</p>
+      <p class="sec-lead" id="lead">Wie zegt dat blauw zijn lievelingskleur is, bedoelt doorgaans één welbepaalde tint. Deze site gaat na welke. Je kiest telkens de tint die er het dichtst bij ligt, waarna de opties dichter bij elkaar komen te liggen, tot er één benoemde kleur overblijft.</p>
+      <div class="trail" id="trail" hidden></div>
+      <div class="stats" id="stats">31.993 benoemde kleuren</div>
+      <div class="meter" id="meter" hidden>
+        <span>grof</span>
+        <div class="track"><div class="fill" id="meter-fill"></div><div class="jnd" id="meter-jnd" title="Net merkbaar verschil"></div></div>
+        <span>identiek</span>
+      </div>
+      <p class="meter-cap" id="meter-cap" hidden></p>
+    </div>
+  </section>
+
+  <main id="stage"></main>
+
+  <footer>
+    <p>De namen komen uit de open <a href="https://github.com/meodai/color-names" target="_blank" rel="noopener">Color Name List</a> van David Aerne en bijdragers (MIT-licentie): 31.993 Engelstalige kleurnamen, waarvan een 5.000-tal als gangbaar gemarkeerd staat. Pantone-namen zijn bewust niet opgenomen, aangezien die bibliotheek eigendom is van Pantone en niet vrij verspreid mag worden.</p>
+    <p>Afstanden zijn gemeten in OKLab, een kleurruimte die vrij goed overeenkomt met hoe het oog verschillen waarneemt. Wat je ziet, hangt bovendien af van je scherm, de kalibratie en het omgevingslicht. De achtergrond krijgt daarom slechts een zweem van je kleur mee, zodat de stalen zo weinig mogelijk verkleuren.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // Zestien families: het kleurenwiel in stappen, met de donkere en lichte varianten
+  // die mensen zelf als aparte kleur benoemen (bordeaux, marine, lila, beige).
+  const FAMILIES = [
+    { id: 'rood',     label: 'Rood',      hex: 'c8102e' },
+    { id: 'bordeaux', label: 'Bordeaux',  hex: '6d1a2b' },
+    { id: 'roos',     label: 'Roos',      hex: 'f28cb8' },
+    { id: 'oranje',   label: 'Oranje',    hex: 'f07c1a' },
+    { id: 'geel',     label: 'Geel',      hex: 'f2c81b' },
+    { id: 'limoen',   label: 'Limoen',    hex: '9acd32' },
+    { id: 'groen',    label: 'Groen',     hex: '2e9a4a' },
+    { id: 'turkoois', label: 'Turkoois',  hex: '14a3a8' },
+    { id: 'blauw',    label: 'Blauw',     hex: '1f5bd1' },
+    { id: 'marine',   label: 'Marine',    hex: '1b2a5c' },
+    { id: 'paars',    label: 'Paars',     hex: '7a3fb5' },
+    { id: 'lila',     label: 'Lila',      hex: 'c3a6e0' },
+    { id: 'bruin',    label: 'Bruin',     hex: '7b4a2a' },
+    { id: 'beige',    label: 'Beige en crème', hex: 'd9c6a5' },
+    { id: 'wit',      label: 'Wit en ivoor',   hex: 'f4f2ec' },
+    { id: 'grijs',    label: 'Grijs en zwart', hex: '7a7a7a', bg: 'linear-gradient(135deg,#b4b4b4 0%,#b4b4b4 50%,#1c1c1c 50%)' },
+  ];
+  const CSS_NAMES = "aliceblue:f0f8ff antiquewhite:faebd7 aqua:00ffff aquamarine:7fffd4 azure:f0ffff beige:f5f5dc bisque:ffe4c4 black:000000 blanchedalmond:ffebcd blue:0000ff blueviolet:8a2be2 brown:a52a2a burlywood:deb887 cadetblue:5f9ea0 chartreuse:7fff00 chocolate:d2691e coral:ff7f50 cornflowerblue:6495ed cornsilk:fff8dc crimson:dc143c cyan:00ffff darkblue:00008b darkcyan:008b8b darkgoldenrod:b8860b darkgray:a9a9a9 darkgreen:006400 darkgrey:a9a9a9 darkkhaki:bdb76b darkmagenta:8b008b darkolivegreen:556b2f darkorange:ff8c00 darkorchid:9932cc darkred:8b0000 darksalmon:e9967a darkseagreen:8fbc8f darkslateblue:483d8b darkslategray:2f4f4f darkslategrey:2f4f4f darkturquoise:00ced1 darkviolet:9400d3 deeppink:ff1493 deepskyblue:00bfff dimgray:696969 dimgrey:696969 dodgerblue:1e90ff firebrick:b22222 floralwhite:fffaf0 forestgreen:228b22 fuchsia:ff00ff gainsboro:dcdcdc ghostwhite:f8f8ff gold:ffd700 goldenrod:daa520 gray:808080 green:008000 greenyellow:adff2f grey:808080 honeydew:f0fff0 hotpink:ff69b4 indianred:cd5c5c indigo:4b0082 ivory:fffff0 khaki:f0e68c lavender:e6e6fa lavenderblush:fff0f5 lawngreen:7cfc00 lemonchiffon:fffacd lightblue:add8e6 lightcoral:f08080 lightcyan:e0ffff lightgoldenrodyellow:fafad2 lightgray:d3d3d3 lightgreen:90ee90 lightgrey:d3d3d3 lightpink:ffb6c1 lightsalmon:ffa07a lightseagreen:20b2aa lightskyblue:87cefa lightslategray:778899 lightslategrey:778899 lightsteelblue:b0c4de lightyellow:ffffe0 lime:00ff00 limegreen:32cd32 linen:faf0e6 magenta:ff00ff maroon:800000 mediumaquamarine:66cdaa mediumblue:0000cd mediumorchid:ba55d3 mediumpurple:9370db mediumseagreen:3cb371 mediumslateblue:7b68ee mediumspringgreen:00fa9a mediumturquoise:48d1cc mediumvioletred:c71585 midnightblue:191970 mintcream:f5fffa mistyrose:ffe4e1 moccasin:ffe4b5 navajowhite:ffdead navy:000080 oldlace:fdf5e6 olive:808000 olivedrab:6b8e23 orange:ffa500 orangered:ff4500 orchid:da70d6 palegoldenrod:eee8aa palegreen:98fb98 paleturquoise:afeeee palevioletred:db7093 papayawhip:ffefd5 peachpuff:ffdab9 peru:cd853f pink:ffc0cb plum:dda0dd powderblue:b0e0e6 purple:800080 rebeccapurple:663399 red:ff0000 rosybrown:bc8f8f royalblue:4169e1 saddlebrown:8b4513 salmon:fa8072 sandybrown:f4a460 seagreen:2e8b57 seashell:fff5ee sienna:a0522d silver:c0c0c0 skyblue:87ceeb slateblue:6a5acd slategray:708090 slategrey:708090 snow:fffafa springgreen:00ff7f steelblue:4682b4 tan:d2b48c teal:008080 thistle:d8bfd8 tomato:ff6347 turquoise:40e0d0 violet:ee82ee wheat:f5deb3 white:ffffff whitesmoke:f5f5f5 yellow:ffff00 yellowgreen:9acd32".trim().split(/\s+/).map(s => s.split(':'));
+  const K = 9;
+  const JND = 2;
+  // fijnafstelling: twee rondes rond de benoemde kleur, op ΔE 2,5 en daarna 1,2
+  const FINE = [
+    { s: 0.025, title: 'Nuance', sub: 'Schuif je kleur iets lichter, donkerder of van tint.',
+      lead: 'Je benoemde kleur staat in het midden. Rondom liggen varianten op ΔE 2,5, net boven de grens van wat je naast elkaar nog onderscheidt.' },
+    { s: 0.012, title: 'Laatste nuance', sub: 'Kies hoe vol of zacht je kleur mag zijn.',
+      lead: 'De varianten liggen nu op ΔE 1,2. Dat verschil is erg subtiel, wat betekent dat je scherm en het licht in de kamer hier meetellen.' },
+  ];
+  const INTRO = document.getElementById('lead').textContent;
+
+  // ---------- kleurberekening ----------
+  const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const hexRgb = h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  function oklab(h) {
+    const [R, G, B] = hexRgb(h).map(lin);
+    const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+    const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+    const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+    return [
+      0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+    ];
+  }
+  function labToLinear([Lv, a, b]) {
+    const l = (Lv + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (Lv - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (Lv - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+    return [
+      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+    ];
+  }
+  const inGamut = rgb => rgb.every(v => v >= -1e-4 && v <= 1 + 1e-4);
+  // Buiten het sRGB-bereik: chroma verlagen bij gelijke helderheid en kleurtoon.
+  function toGamut([Lv, a, b]) {
+    Lv = Math.min(1, Math.max(0, Lv));
+    if (inGamut(labToLinear([Lv, a, b]))) return [Lv, a, b];
+    let lo = 0, hi = 1;
+    for (let n = 0; n < 18; n++) { const mid = (lo + hi) / 2; if (inGamut(labToLinear([Lv, a * mid, b * mid]))) lo = mid; else hi = mid; }
+    return [Lv, a * lo, b * lo];
+  }
+  function labToHex(lab) {
+    const enc = v => { v = Math.min(1, Math.max(0, v)); return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; };
+    return labToLinear(toGamut(lab)).map(v => Math.round(enc(v) * 255).toString(16).padStart(2, '0')).join('');
+  }
+  function lch(Lv, a, b) { let h = Math.atan2(b, a) * 180 / Math.PI; if (h < 0) h += 360; return [Lv, Math.hypot(a, b), h]; }
+  function familyOf(Lv, a, b) {
+    const [, C, h] = lch(Lv, a, b);
+    if (C < 0.024) return Lv > 0.88 ? 'wit' : 'grijs';
+    if (h >= 40 && h < 118 && C < 0.07 && Lv >= 0.72) return 'beige';
+    if (h >= 20 && h < 45 && C < 0.10 && Lv < 0.55) return 'bruin';
+    if (h >= 45 && h < 105 && C < 0.16 && Lv < 0.62) return 'bruin';
+    if (h >= 40 && h < 100 && C < 0.09 && Lv < 0.72) return 'bruin';
+    if ((h >= 330 || h < 20) && Lv > 0.68) return 'roos';
+    if (h >= 345 || h < 40) return Lv < 0.47 ? 'bordeaux' : 'rood';
+    if (h >= 330) return Lv >= 0.55 ? 'roos' : 'bordeaux';
+    if (h < 75) return 'oranje';
+    if (h < 112) return 'geel';
+    if (h < 138) return 'limoen';
+    if (h < 175) return 'groen';
+    if (h < 225) return 'turkoois';
+    if (h < 275) return Lv < 0.42 ? 'marine' : 'blauw';
+    return Lv > 0.72 ? 'lila' : 'paars';
+  }
+  const famLabel = id => FAMILIES.find(f => f.id === id).label;
+  function hsl([r, g, b]) {
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let h = 0, s = 0;
+    if (d) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h *= 60; if (h < 0) h += 360;
+    }
+    return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+  }
+  function hsv([r, g, b]) {
+    const h = hsl([r, g, b])[0];
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    return [h, Math.round(mx ? (mx - mn) / mx * 100 : 0), Math.round(mx * 100)];
+  }
+  function cmyk([r, g, b]) {
+    r /= 255; g /= 255; b /= 255;
+    const k = 1 - Math.max(r, g, b);
+    if (k >= 1) return [0, 0, 0, 100];
+    return [(1 - r - k) / (1 - k), (1 - g - k) / (1 - k), (1 - b - k) / (1 - k), k].map(v => Math.round(v * 100));
+  }
+  // CIELAB met wit punt D50 (Bradford-aangepaste sRGB-matrix), zoals Photoshop en drukprogramma's
+  function cielab(hex) {
+    const [R, G, B] = hexRgb(hex).map(lin);
+    const X = (0.4360747 * R + 0.3850649 * G + 0.1430804 * B) / 0.96422;
+    const Y = 0.2225045 * R + 0.7168786 * G + 0.0606169 * B;
+    const Z = (0.0139322 * R + 0.0971045 * G + 0.7141733 * B) / 0.82521;
+    const f = t => t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116;
+    const fx = f(X), fy = f(Y), fz = f(Z);
+    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+  }
+  const nl = (n, d = 1) => n.toLocaleString('nl-BE', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fx = (n, d) => (Math.abs(n) < 0.5 * Math.pow(10, -d) ? 0 : n).toFixed(d);
+  const labDist = (p, q) => Math.sqrt((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2);
+
+  // ---------- gegevens ----------
+  let N = 0, NAME = [], HEX = [], GOOD, L, A, B, FAM = [];
+  const byFam = {};
+  const ready = fetch('colors.json').then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(rows => {
+    N = rows.length;
+    GOOD = new Uint8Array(N); L = new Float32Array(N); A = new Float32Array(N); B = new Float32Array(N);
+    FAMILIES.forEach(f => byFam[f.id] = []);
+    rows.forEach(([nm, hx, g], i) => {
+      NAME[i] = nm; HEX[i] = hx; GOOD[i] = g;
+      const [l, a, b] = oklab(hx); L[i] = l; A[i] = a; B[i] = b;
+      const f = familyOf(l, a, b); FAM[i] = f; byFam[f].push(i);
+    });
+  });
+  const labOf = i => [L[i], A[i], B[i]];
+  const dist = (i, j) => Math.sqrt((L[i] - L[j]) ** 2 + (A[i] - A[j]) ** 2 + (B[i] - B[j]) ** 2);
+
+  function rng(seed) {
+    return () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Verdeel een groep benoemde kleuren in hoogstens K perceptuele groepen (k-means++ in OKLab).
+  function cluster(pool) {
+    const singles = () => pool.map(i => ({ rep: i, members: [i] }));
+    if (pool.length <= K) return singles();
+    const n = pool.length, r = rng(n * 7919 + pool[0]);
+    const cx = [], cy = [], cz = [];
+    const addCent = i => { cx.push(L[i]); cy.push(A[i]); cz.push(B[i]); };
+    addCent(pool[Math.floor(r() * n)]);
+    const dmin = new Float64Array(n).fill(Infinity);
+    while (cx.length < K) {
+      const c = cx.length - 1; let sum = 0;
+      for (let j = 0; j < n; j++) {
+        const i = pool[j], d = (L[i] - cx[c]) ** 2 + (A[i] - cy[c]) ** 2 + (B[i] - cz[c]) ** 2;
+        if (d < dmin[j]) dmin[j] = d; sum += dmin[j];
+      }
+      if (sum === 0) break;
+      let t = r() * sum, pick = n - 1;
+      for (let j = 0; j < n; j++) { t -= dmin[j]; if (t <= 0) { pick = j; break; } }
+      addCent(pool[pick]);
+    }
+    const k = cx.length, asg = new Int32Array(n).fill(-1);
+    for (let it = 0; it < 25; it++) {
+      let changed = 0;
+      for (let j = 0; j < n; j++) {
+        const i = pool[j]; let best = 0, bd = Infinity;
+        for (let c = 0; c < k; c++) {
+          const d = (L[i] - cx[c]) ** 2 + (A[i] - cy[c]) ** 2 + (B[i] - cz[c]) ** 2;
+          if (d < bd) { bd = d; best = c; }
+        }
+        if (asg[j] !== best) { asg[j] = best; changed++; }
+      }
+      const s = Array.from({ length: k }, () => [0, 0, 0, 0]);
+      for (let j = 0; j < n; j++) { const i = pool[j], q = s[asg[j]]; q[0] += L[i]; q[1] += A[i]; q[2] += B[i]; q[3]++; }
+      s.forEach((q, c) => { if (q[3]) { cx[c] = q[0] / q[3]; cy[c] = q[1] / q[3]; cz[c] = q[2] / q[3]; } });
+      if (!changed) break;
+    }
+    const groups = Array.from({ length: k }, () => []);
+    for (let j = 0; j < n; j++) groups[asg[j]].push(pool[j]);
+    const out = [];
+    groups.forEach((members, c) => {
+      if (!members.length) return;
+      let rep = members[0], bd = Infinity;
+      for (const i of members) {
+        const d = ((L[i] - cx[c]) ** 2 + (A[i] - cy[c]) ** 2 + (B[i] - cz[c]) ** 2) * (GOOD[i] ? 0.45 : 1);
+        if (d < bd) { bd = d; rep = i; }
+      }
+      out.push({ rep, members });
+    });
+    if (out.length < 2) return singles();
+    return out;
+  }
+  function arrange(opts) {
+    const s = [...opts].sort((p, q) => L[q.rep] - L[p.rep]);
+    const rows = [];
+    for (let i = 0; i < s.length; i += 3) {
+      rows.push(s.slice(i, i + 3).sort((p, q) => lch(L[p.rep], A[p.rep], B[p.rep])[2] - lch(L[q.rep], A[q.rep], B[q.rep])[2]));
+    }
+    return rows.flat();
+  }
+  function spread(opts) {
+    if (opts.length < 2) return 0;
+    let tot = 0;
+    for (const o of opts) {
+      let m = Infinity;
+      for (const p of opts) if (p !== o) m = Math.min(m, dist(o.rep, p.rep));
+      tot += m;
+    }
+    return (tot / opts.length) * 100;
+  }
+
+  // Een ronde fijnafstelling: 3 x 3 varianten rond een middelpunt.
+  // Rijen: lichter, gelijk, donkerder. Kolommen: in ronde 1 de kleurtoon, in ronde 2 de chroma.
+  function fineRound(step, center) {
+    const { s } = FINE[step];
+    const [Lc, C, h] = lch(...center), hr = h * Math.PI / 180;
+    const opts = [];
+    for (const r of [1, 0, -1]) {
+      for (const c of [-1, 0, 1]) {
+        let lab;
+        if (step === 0) lab = [Lc + r * s, center[1] - c * s * Math.sin(hr), center[2] + c * s * Math.cos(hr)];
+        else { const C2 = Math.max(0, C + c * s); lab = [Lc + r * s, C2 * Math.cos(hr), C2 * Math.sin(hr)]; }
+        const hex = labToHex(lab);
+        opts.push({ hex, lab: oklab(hex), center: r === 0 && c === 0 });
+      }
+    }
+    let axis;
+    if (step === 0) {
+      const probe = d => { const C3 = Math.max(C, 0.08), h3 = (h + d) * Math.PI / 180; return familyOf(Lc, C3 * Math.cos(h3), C3 * Math.sin(h3)); };
+      const self = familyOf(...center), left = probe(-28), right = probe(28);
+      axis = [left !== self ? 'richting ' + famLabel(left).toLowerCase() : 'andere tint', right !== self ? 'richting ' + famLabel(right).toLowerCase() : 'andere tint'];
+    } else axis = ['zachter', 'voller'];
+    return { step, center, opts, axis, chosen: null };
+  }
+
+  // ---------- gradering: het accent volgt de gekozen kleur ----------
+  const root = document.documentElement;
+  function grade(hex) {
+    if (!hex) { root.style.removeProperty('--hue'); root.style.removeProperty('--acc-donker'); root.style.removeProperty('--acc-licht'); return; }
+    const [l, c, h] = lch(...oklab(hex));
+    const C = Math.min(c, 0.16);
+    root.style.setProperty('--hue', h.toFixed(1));
+    root.style.setProperty('--acc-donker', `oklch(${(Math.max(l, 0.76) * 100).toFixed(1)}% ${C.toFixed(3)} ${h.toFixed(1)})`);
+    root.style.setProperty('--acc-licht', `oklch(${(Math.min(l, 0.5) * 100).toFixed(1)}% ${Math.min(C, 0.15).toFixed(3)} ${h.toFixed(1)})`);
+  }
+
+  // ---------- toestand ----------
+  let fam = null;      // gekozen familie
+  let levels = [];     // rondes met benoemde kleuren: { pool, opts, chosen }
+  let fine = null;     // { ref, rounds: [fineRound] }
+  let result = null;   // { hex, lab, ref, dRef }
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const inkFor = hex => oklab(hex)[0] > 0.7 ? 'var(--swatch-ink-light)' : 'var(--swatch-ink-dark)';
+
+  function head(title, sub, lead) { $('title').textContent = title; $('sub').textContent = sub; $('lead').textContent = lead; $('lead').hidden = !lead; }
+
+  function chipHTML(i, k, extra = '') {
+    return `<button class="chip" type="button" data-k="${k}" aria-label="${esc(NAME[i])}, #${HEX[i]}">
+      <span class="sw" style="background:#${HEX[i]}"></span>
+      <span class="lab"><span class="nm">${esc(NAME[i])}</span><span class="cd"><span class="hx">#${HEX[i]}</span>${extra}</span></span>
+    </button>`;
+  }
+
+  function renderTrail() {
+    const t = $('trail'), parts = [];
+    const step = (hex, title, attrs) => parts.push(`${parts.length ? '<span class="sep"></span>' : ''}${attrs ? `<button class="step" type="button" ${attrs}` : '<span class="step"'} title="${esc(title)}" style="background:${hex}">${attrs ? '</button>' : '</span>'}`);
+    if (fam) { const f = FAMILIES.find(x => x.id === fam); step(f.bg || '#' + f.hex, f.label, 'data-lv="0" aria-label="Terug naar de families"'); }
+    levels.forEach((lv, n) => { if (lv.chosen != null) { const i = lv.opts[lv.chosen].rep; step('#' + HEX[i], NAME[i], `data-lv="${n + 1}" aria-label="Terug naar ronde ${n + 1}"`); } });
+    if (fine) fine.rounds.forEach((rd, n) => { if (rd.chosen != null) step('#' + rd.opts[rd.chosen].hex, '#' + rd.opts[rd.chosen].hex, `data-fr="${n}" aria-label="Terug naar nuance ${n + 1}"`); });
+    if (result && !fine && !levels.length) step('#' + result.hex, NAME[result.ref]);
+    t.innerHTML = parts.join('');
+    t.hidden = !parts.length;
+    $('btn-back').disabled = !fam && !result;
+  }
+
+  function setMeter(de) {
+    const m = $('meter'), cap = $('meter-cap');
+    if (de == null) { m.hidden = true; cap.hidden = true; return; }
+    m.hidden = false; cap.hidden = false;
+    const pos = v => Math.min(100, Math.max(0, (Math.log(40) - Math.log(Math.max(v, 0.5))) / (Math.log(40) - Math.log(0.5)) * 100));
+    $('meter-fill').style.width = pos(de) + '%';
+    $('meter-jnd').style.left = pos(JND) + '%';
+    cap.textContent = de <= JND
+      ? `Gemiddeld verschil tussen de tinten: ΔE ${nl(de)}, wat rond of onder de waarnemingsgrens ligt. Ga hier gerust op je eerste indruk af.`
+      : `Gemiddeld verschil tussen de tinten: ΔE ${nl(de)}. Het streepje staat op ΔE ${JND}, ongeveer de grens van wat een geoefend oog naast elkaar nog onderscheidt.`;
+  }
+
+  function renderFamilies() {
+    result = null; fam = null; levels = []; fine = null;
+    grade(null);
+    head('Familie', 'Kies de familie waar je kleur bij hoort.', INTRO);
+    $('stats').textContent = `${(N || 31993).toLocaleString('nl-BE')} benoemde kleuren, verdeeld over ${FAMILIES.length} families`;
+    setMeter(null);
+    stage.innerHTML = `<div class="grid families">${FAMILIES.map(f => `
+      <button class="chip" type="button" data-fam="${f.id}">
+        <span class="sw" style="background:${f.bg || '#' + f.hex}"></span>
+        <span class="lab"><span class="nm">${f.label}</span><span class="cd"><span class="cnt">${N ? byFam[f.id].length.toLocaleString('nl-BE') + ' tinten' : '&nbsp;'}</span></span></span>
+      </button>`).join('')}</div>`;
+    renderTrail();
+    clearHash();
+  }
+
+  function renderLevel() {
+    result = null; fine = null;
+    const lv = levels[levels.length - 1];
+    const last = lv.opts.every(o => o.members.length === 1);
+    const prev = levels.length > 1 ? levels[levels.length - 2] : null;
+    grade(prev ? HEX[prev.opts[prev.chosen].rep] : FAMILIES.find(f => f.id === fam).hex);
+    head(last ? 'Laatste naam' : `Ronde ${levels.length}`,
+      last ? 'Kies de benoemde kleur die het dichtst bij je kleur ligt.' : 'Kies de tint die het dichtst bij je kleur ligt.',
+      last ? 'Elke staal is nu één benoemde kleur. Daarna volgen nog twee rondes nuance voorbij de benoemde kleuren, die je ook kunt overslaan.'
+           : 'Het getal op elke staal geeft weer hoeveel kleuren achter die tint zitten.');
+    $('stats').textContent = `${lv.pool.length.toLocaleString('nl-BE')} kandidaten over`;
+    setMeter(spread(lv.opts));
+    stage.innerHTML = `<div class="grid">${lv.opts.map((o, k) =>
+      chipHTML(o.rep, k, o.members.length > 1 ? `<span class="cnt">${o.members.length}</span>` : '')).join('')}</div>`;
+    renderTrail();
+    clearHash();
+  }
+
+  function renderFine() {
+    result = null;
+    const rd = fine.rounds[fine.rounds.length - 1], cfg = FINE[rd.step];
+    grade(labToHex(rd.center));
+    head(cfg.title, cfg.sub, cfg.lead);
+    $('stats').textContent = `Vertrekpunt: ${NAME[fine.ref]}, #${HEX[fine.ref]}`;
+    setMeter(cfg.s * 100);
+    stage.innerHTML = `<div class="fine">
+      <div class="fine-x"><span>&larr; ${rd.axis[0]}</span><span>${rd.axis[1]} &rarr;</span></div>
+      <div class="fine-y"><span>lichter</span><span>donkerder</span></div>
+      <div class="grid fine-grid">${rd.opts.map((o, k) => `
+        <button class="chip${o.center ? ' is-center' : ''}" type="button" data-f="${k}" aria-label="#${o.hex}${o.center ? ', het huidige middelpunt' : ''}">
+          <span class="sw" style="background:#${o.hex}"></span>
+          <span class="lab"><span class="cd"><span class="hx">#${o.hex}</span>${o.center ? '<span>midden</span>' : ''}</span></span>
+        </button>`).join('')}</div>
+    </div>
+    <div class="btn-row fine-skip"><button class="btn btn-line" type="button" id="btn-skip">Hou ${esc(NAME[fine.ref])}</button></div>`;
+    renderTrail();
+    clearHash();
+  }
+
+  function nearestLab(lab, count, skip = -1) {
+    const best = [];
+    for (let j = 0; j < N; j++) {
+      if (j === skip) continue;
+      const d = Math.sqrt((L[j] - lab[0]) ** 2 + (A[j] - lab[1]) ** 2 + (B[j] - lab[2]) ** 2);
+      if (best.length < count || d < best[best.length - 1][1]) {
+        best.push([j, d]); best.sort((a, b) => a[1] - b[1]); if (best.length > count) best.pop();
+      }
+    }
+    return best;
+  }
+  function nearestCss(lab) {
+    let best = null, bd = Infinity;
+    for (const [nm, hx] of CSS_NAMES) {
+      const d = labDist(lab, oklab(hx));
+      if (d < bd) { bd = d; best = [nm, hx]; }
+    }
+    return [best[0], best[1], bd * 100];
+  }
+
+  // Alle gangbare notaties van één kleur, klaar om te kopiëren.
+  function definitions(R) {
+    const hex = R.hex.toUpperCase(), rgb = hexRgb(R.hex);
+    const [h1, s1, l1] = hsl(rgb), [h2, s2, v2] = hsv(rgb), [c, m, y, k] = cmyk(rgb);
+    const [lo, co, ho] = lch(...R.lab), [lL, la, lb] = cielab(R.hex);
+    const slug = NAME[R.ref].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kleur';
+    return [
+      { k: 'HEX', v: '#' + hex, uit: 'web, Figma, Canva' },
+      { k: 'RGB', v: `rgb(${rgb.join(', ')})`, uit: '0 tot 255' },
+      { k: 'RGB 0–1', v: rgb.map(x => (x / 255).toFixed(3)).join(', '), uit: 'DaVinci, Blender' },
+      { k: 'HSL', v: `hsl(${h1}, ${s1}%, ${l1}%)`, uit: 'CSS' },
+      { k: 'HSB / HSV', v: `${h2}°, ${s2}%, ${v2}%`, uit: 'Photoshop, Figma' },
+      { k: 'CMYK', v: `${c}, ${m}, ${y}, ${k}`, uit: 'zonder drukprofiel' },
+      { k: 'CIELAB', v: `${fx(lL, 1)}, ${fx(la, 1)}, ${fx(lb, 1)}`, uit: 'D50' },
+      { k: 'OKLCH', v: `oklch(${fx(lo * 100, 1)}% ${fx(co, 3)} ${fx(ho, 1)})`, uit: 'modern CSS' },
+      { k: 'Tailwind', v: `bg-[#${hex}]`, uit: 'of text-, border-' },
+      { k: 'CSS-variabele', v: `--${slug}${R.exact ? '' : '-fijn'}: #${hex};`, uit: 'voor in je stylesheet', wide: true },
+    ];
+  }
+
+  function makeResult(hex) {
+    const lab = oklab(hex);
+    const [[ref, d]] = nearestLab(lab, 1);
+    return { hex, lab, ref, dRef: d * 100, exact: HEX[ref] === hex };
+  }
+
+  // ---------- resultaat ----------
+  // Het scherm bestaat uit drie delen: de kleur zelf (#res-hero), het wiel om verder
+  // af te stellen, en de codes met de buren (#res-rest). Het wiel blijft staan;
+  // de andere twee delen volgen de aangepaste kleur.
+  function renderResult(R) {
+    result = R;
+    const rondes = levels.length + (fine ? fine.rounds.filter(r => r.chosen != null).length : 0);
+    stage.innerHTML = `<div class="result">
+      <div id="res-hero"></div>
+      ${tunerHTML()}
+      <div id="res-rest" class="result"></div>
+    </div>`;
+    setMeter(null);
+    $('stats').textContent = '';
+    stage._rondes = rondes;
+    initTuner(R);
+    fillResult(R);
+    renderTrail();
+  }
+
+  function fillResult(R) {
+    result = R;
+    grade(R.hex);
+    const f = famLabel(familyOf(...R.lab));
+    const nb = nearestLab(R.lab, 8, R.exact ? R.ref : -1);
+    const [cssN, cssH, cssD] = nearestCss(R.lab);
+    const ink = inkFor(R.hex);
+    const defs = definitions(R);
+    const HEXU = R.hex.toUpperCase();
+    const dupes = [];
+    for (let j = 0; j < N; j++) if (j !== R.ref && HEX[j] === R.hex) dupes.push(NAME[j]);
+    const rondes = stage._rondes;
+    const refLine = R.exact
+      ? ''
+      : `${tuner && tuner.moved ? 'Afgesteld met het wiel.' : 'Fijnafgesteld vanuit de benoemde kleuren.'} De officiële naam die het dichtst ligt, is <strong>${esc(NAME[R.ref])}</strong> (#${HEX[R.ref].toUpperCase()}), op ΔE ${nl(R.dRef)}. ${R.dRef <= JND ? 'Naast elkaar zijn ze quasi niet van elkaar te onderscheiden, dus die naam mag je gerust gebruiken.' : 'Dat verschil is zichtbaar, wat betekent dat je kleur tussen de benoemde kleuren in ligt.'}`;
+
+    head('Jouw kleur', R.exact ? `${NAME[R.ref]}, #${HEXU}.` : `#${HEXU}, dichtst bij ${NAME[R.ref]}.`,
+      rondes ? `Gevonden in ${rondes} ${rondes === 1 ? 'ronde' : 'rondes'}.` : '');
+
+    $('res-hero').innerHTML = `
+      <div class="hero-sw" id="hero-sw" style="background:#${R.hex};color:${ink}">
+        <div class="eyebrow" id="hero-eyebrow">${f}${R.exact ? (GOOD[R.ref] ? ' · gangbare naam' : ' · benoemde kleur') : ' · fijnafgesteld'}</div>
+        <div>
+          <h2 id="hero-name">${esc(NAME[R.ref])}</h2>
+          <div class="hx" id="hero-hx">#${HEXU}${R.exact ? '' : ` · ΔE ${nl(R.dRef)} van de benoemde kleur`}</div>
+        </div>
+      </div>
+      ${refLine ? `<p class="ref-line">${refLine}</p>` : ''}`;
+
+    $('res-rest').innerHTML = `
+      <section>
+        <div class="block-head">
+          <h3>Je kleur in code</h3>
+          <div class="btn-row">
+            <button class="btn" type="button" data-copy-all>Kopieer alles</button>
+            <button class="btn btn-line" type="button" id="btn-again">Nog een kleur zoeken</button>
+          </div>
+        </div>
+        <p class="block-lead">Elke notatie is apart te kopiëren, zodat je de kleur meteen in een ander project kunt gebruiken. Kopieer alles zet ze samen in één tekstblok, met de naam erbij.</p>
+        <dl class="codes">${defs.map((d, n) => `
+          <div class="${d.wide ? 'wide' : ''}">
+            <dt><span>${d.k}</span><small>${d.uit}</small></dt>
+            <dd><code id="code-${n}">${esc(d.v)}</code><button class="btn btn-line btn-klein" type="button" data-copy="${n}">Kopieer</button></dd>
+          </div>`).join('')}
+        </dl>
+        <p class="note">CMYK is hier rekenkundig omgezet, zonder drukprofiel. Voor drukwerk vraag je dus best een proefdruk aan je drukker. CIELAB gebruikt wit punt D50, zoals Photoshop en de meeste drukprogramma's.${dupes.length ? ` Dezelfde kleurcode staat in de lijst ook onder: ${dupes.slice(0, 4).map(esc).join(', ')}.` : ''}</p>
+      </section>
+
+      <div class="cols">
+        <section>
+          <p class="label">Dichtstbijzijnde CSS-kleur</p>
+          <div class="compare">
+            <div style="background:#${R.hex};color:${ink}">jouw kleur</div>
+            <div style="background:#${cssH};color:${inkFor(cssH)}">${cssN}</div>
+          </div>
+          <p class="note">De standaardkleur uit de webspecificatie die het dichtst ligt, is <strong>${cssN}</strong>, op ΔE ${nl(cssD)}. ${cssD <= JND ? 'Naast elkaar zijn ze quasi niet van elkaar te onderscheiden.' : cssD < 8 ? 'Die is verwant, al zie je het verschil.' : 'Je kleur heeft dus geen eenvoudige standaardnaam.'}</p>
+        </section>
+        <section>
+          <p class="label">Naaste benoemde kleuren</p>
+          <ul class="nb">${nb.map(([j, d]) => `<li><button type="button" data-goto="${j}">
+            <span class="dot" style="background:#${HEX[j]}"></span><span class="n">${esc(NAME[j])}</span><span class="d">ΔE ${nl(d * 100)}</span></button></li>`).join('')}</ul>
+          <p class="note">Twijfel je, dan opent een klik op een buur die kleur, met het wiel er opnieuw rond.</p>
+        </section>
+      </div>`;
+    stage._defs = defs;
+    stage._name = R.exact ? NAME[R.ref] : `#${HEXU} (dichtst bij ${NAME[R.ref]})`;
+    setHash('hex-' + R.hex);
+  }
+
+  // ---------- het wiel ----------
+  // Een uitsnede van het OKLCH-kleurenwiel rond de gevonden kleur, in de vorm van een
+  // trechter. Links en rechts verschuift de kleurtoon (hoogstens 20°), naar buiten neemt
+  // de chroma toe en naar binnen af (hoogstens 0,05), en de schuifregelaar zet de
+  // helderheid hoogstens 8 punten hoger of lager. Voor bijna-grijze kleuren heeft een
+  // kleurtoon weinig zin; dan toont het wiel een volle schijf rond het neutrale midden.
+  // Tekenen gebeurt in twee lagen: het kleurveld op halve resolutie, vloeiend opgeschaald
+  // en uitgesneden met een vectorvorm (scherpe, afgeronde randen), en daarboven de greep.
+  const T_HUE = 20, T_C = 0.05, T_L = 0.08, T_PHI = 34, T_PAD = 16, T_RC = 12;
+  let tuner = null;
+
+  function tunerHTML() {
+    return `<section class="tuner" aria-labelledby="tuner-h">
+      <div class="block-head">
+        <h3 id="tuner-h">Speel met je kleur</h3>
+        <div class="btn-row"><button class="btn btn-line" type="button" id="tuner-reset" disabled>Terug naar gevonden kleur</button></div>
+      </div>
+      <p class="block-lead" id="tuner-lead"></p>
+      <div class="tuner-body">
+        <div class="wheel-area">
+          <div class="wheel-wrap" id="wheel-wrap">
+            <canvas id="wheel" tabindex="0" role="slider" aria-label="Kleurtoon en verzadiging"></canvas>
+            <span class="wl" id="wl-l"></span><span class="wl" id="wl-r"></span>
+            <span class="wl" id="wl-t"></span><span class="wl" id="wl-b"></span>
+          </div>
+          <p class="note wheel-note">Het gedempte deel valt buiten wat een gewoon scherm (sRGB) kan tonen. Sleep je daarheen, dan neemt de kleur de dichtstbijzijnde toonbare variant.</p>
+        </div>
+        <div class="tuner-side">
+          <div class="pair">
+            <div id="pair-a"><span>gevonden</span></div>
+            <div id="pair-b"><span>aangepast</span></div>
+          </div>
+          <div class="slider">
+            <div class="slider-head"><label for="tuner-l">Helderheid</label><span id="tuner-l-val">0</span></div>
+            <input type="range" id="tuner-l" min="-80" max="80" step="1" value="0">
+            <div class="slider-ends"><span>donkerder</span><span>lichter</span></div>
+          </div>
+          <dl class="readout">
+            <div><dt>HEX</dt><dd id="ro-hex"></dd></div>
+            <div><dt>Afstand tot gevonden kleur</dt><dd id="ro-de"></dd></div>
+            <div><dt>Dichtste naam</dt><dd id="ro-name"></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function initTuner(R) {
+    const [L0, C0, h0] = lch(...R.lab);
+    const disc = C0 < 0.03;
+    tuner = {
+      base: R, L0, C0, h0, disc, moved: false,
+      dL: 0, h: h0, C: C0,
+      cMin: disc ? 0 : Math.max(0, C0 - T_C), cMax: disc ? Math.max(0.06, C0 + 0.03) : C0 + T_C,
+      field: null, geo: null, raf: 0,
+    };
+    $('tuner-lead').textContent = disc
+      ? 'Je kleur ligt dicht bij grijs, dus het wiel toont een volle schijf: in het midden neutraal, naar de rand toe een lichte zweem van elke kleurtoon. Sleep het rondje of gebruik de pijltjes. De codes hieronder volgen mee.'
+      : 'Het wiel toont enkel de kleuren rond je eigen kleur: links en rechts schuift de kleurtoon, naar buiten wordt de kleur voller en naar binnen zachter. Sleep het rondje of gebruik de pijltjes. De codes hieronder volgen mee.';
+    if (disc) { tuner.labels = ['', '', 'meer kleur', 'neutraal']; }
+    else {
+      const probe = d => { const C3 = Math.max(C0, 0.08), h3 = (h0 + d) * Math.PI / 180; return familyOf(L0, C3 * Math.cos(h3), C3 * Math.sin(h3)); };
+      const self = familyOf(...R.lab), left = probe(-T_HUE * 1.4), right = probe(T_HUE * 1.4);
+      tuner.labels = ['← ' + (left !== self ? famLabel(left) : 'tint'), (right !== self ? famLabel(right) : 'tint') + ' →', 'voller', 'zachter'];
+    }
+    ['wl-l', 'wl-r', 'wl-t', 'wl-b'].forEach((id, n) => { $(id).textContent = tuner.labels[n]; $(id).hidden = !tuner.labels[n]; });
+    $('pair-a').style.background = '#' + R.hex; $('pair-a').style.color = inkFor(R.hex);
+    $('tuner-l').value = 0;
+    layoutWheel();
+    tunerUpdate(false);
+  }
+
+  const tL = () => Math.min(1, Math.max(0, tuner.L0 + tuner.dL));
+  const tCurLab = () => toGamut([tL(), tuner.C * Math.cos(tuner.h * Math.PI / 180), tuner.C * Math.sin(tuner.h * Math.PI / 180)]);
+  const wrap180 = d => ((d + 540) % 360) - 180;
+  const rad = d => d * Math.PI / 180;
+
+  // De trechter past altijd binnen de breedte: de buitenste boog raakt beide zijkanten.
+  function geometry(W) {
+    if (tuner.disc) { const H = Math.min(W, 380); return { W, H, cx: W / 2, cy: H / 2, R: H / 2 - T_PAD }; }
+    const r1 = (W - 2 * T_PAD) / (2 * Math.sin(rad(T_PHI)));
+    const ay = T_PAD + r1, r0 = r1 * 0.36;
+    return { W, H: Math.round(ay - r0 * Math.cos(rad(T_PHI)) + T_PAD), ax: W / 2, ay, r0, r1 };
+  }
+  function pixToHC(g, x, y, clamp) {
+    if (tuner.disc) {
+      const dx = x - g.cx, dy = g.cy - y; let r = Math.hypot(dx, dy);
+      if (r > g.R) { if (!clamp) return null; r = g.R; }
+      let h = Math.atan2(dy, dx) * 180 / Math.PI; if (h < 0) h += 360;
+      return [h, tuner.cMin + r / g.R * (tuner.cMax - tuner.cMin)];
+    }
+    const dx = x - g.ax, dy = g.ay - y; let r = Math.hypot(dx, dy), a = Math.atan2(dx, dy) * 180 / Math.PI;
+    if (Math.abs(a) > T_PHI || r < g.r0 || r > g.r1) {
+      if (!clamp) return null;
+      a = Math.max(-T_PHI, Math.min(T_PHI, a)); r = Math.max(g.r0, Math.min(g.r1, r));
+    }
+    return [(tuner.h0 + a / T_PHI * T_HUE + 360) % 360, tuner.cMin + (r - g.r0) / (g.r1 - g.r0) * (tuner.cMax - tuner.cMin)];
+  }
+  function hcToPix(g, h, C) {
+    const t = (C - tuner.cMin) / (tuner.cMax - tuner.cMin);
+    if (tuner.disc) { const r = t * g.R, a = rad(h); return [g.cx + r * Math.cos(a), g.cy - r * Math.sin(a)]; }
+    const a = rad(wrap180(h - tuner.h0) / T_HUE * T_PHI), r = g.r0 + t * (g.r1 - g.r0);
+    return [g.ax + r * Math.sin(a), g.ay - r * Math.cos(a)];
+  }
+  // De vorm, met afgeronde hoeken: een ingekrompen vorm, gevuld en met een ronde rand.
+  function shapePath(ctx, g, inset) {
+    ctx.beginPath();
+    if (tuner.disc) { ctx.arc(g.cx, g.cy, g.R - inset, 0, Math.PI * 2); return; }
+    const R1 = g.r1 - inset, R0 = g.r0 + inset;
+    const a1 = T_PHI - Math.asin(inset / R1) * 180 / Math.PI, a0 = T_PHI - Math.asin(inset / R0) * 180 / Math.PI;
+    ctx.arc(g.ax, g.ay, R1, rad(-a1 - 90), rad(a1 - 90));
+    ctx.arc(g.ax, g.ay, R0, rad(a0 - 90), rad(-a0 - 90), true);
+    ctx.closePath();
+  }
+  // één masker (vulling plus ronde rand samen), daarna in één keer uitsnijden
+  function maskShape(ctx, g) {
+    const m = document.createElement('canvas'); m.width = ctx.canvas.width; m.height = ctx.canvas.height;
+    const mc = m.getContext('2d'); mc.scale(tuner.dpr, tuner.dpr);
+    mc.fillStyle = '#000'; mc.strokeStyle = '#000'; mc.lineJoin = 'round';
+    shapePath(mc, g, tuner.disc ? 0 : T_RC);
+    mc.fill();
+    if (!tuner.disc) { mc.lineWidth = T_RC * 2; mc.stroke(); }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(m, 0, 0);
+    ctx.restore();
+  }
+
+  function layoutWheel() {
+    const cv = $('wheel'); if (!cv) return;
+    const W = Math.max(260, Math.min(640, Math.round($('wheel-wrap').clientWidth)));
+    const g = geometry(W), dpr = Math.min(2, window.devicePixelRatio || 1);
+    tuner.geo = g; tuner.dpr = dpr;
+    cv.style.width = g.W + 'px'; cv.style.height = g.H + 'px';
+    cv.width = Math.round(g.W * dpr); cv.height = Math.round(g.H * dpr);
+    // labels langs de vorm
+    const off = [cv.offsetLeft, cv.offsetTop];
+    const put = (id, x, y, tf) => { const el = $(id); el.style.left = (off[0] + x) + 'px'; el.style.top = (off[1] + y) + 'px'; el.style.transform = tf; };
+    if (g.disc || tuner.disc) {
+      put('wl-t', g.cx, 0, 'translate(-50%, -100%)');
+      put('wl-b', g.cx, g.H, 'translate(-50%, 4px)');
+    } else {
+      // kleurtoon: naast de voet van de trechter, met een pijltje naar buiten
+      const s = Math.sin(rad(T_PHI)), c = Math.cos(rad(T_PHI)), fx0 = g.r0 * s, fy0 = g.ay - g.r0 * c;
+      put('wl-t', g.ax, g.ay - g.r1, 'translate(-50%, calc(-100% - 6px))');
+      put('wl-b', g.ax, g.ay - g.r0, 'translate(-50%, 10px)');
+      put('wl-l', g.ax - fx0 - 14, fy0, 'translate(-100%, -50%)');
+      put('wl-r', g.ax + fx0 + 14, fy0, 'translate(0, -50%)');
+      $('wl-l').style.maxWidth = Math.max(48, off[0] + g.ax - fx0 - 18) + 'px';
+      $('wl-r').style.maxWidth = Math.max(48, $('wheel-wrap').clientWidth - (off[0] + g.ax + fx0 + 18)) + 'px';
+    }
+    renderField();
+  }
+
+  // Het kleurveld bij de huidige helderheid, uitgesneden en met hulplijnen.
+  // sRGB-codering via een opzoektabel: veel sneller dan Math.pow per pixel
+  const ENC = (() => { const t = new Uint8ClampedArray(4097); for (let i = 0; i <= 4096; i++) { const v = i / 4096; t[i] = Math.round((v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055) * 255); } return t; })();
+  const enc8 = v => ENC[v <= 0 ? 0 : v >= 1 ? 4096 : (v * 4096) | 0];
+
+  // q = resolutie van het kleurveld ten opzichte van css-pixels (1 in rust, lager tijdens het schuiven)
+  function renderField(q = 1) {
+    const g = tuner.geo, dpr = tuner.dpr;
+    const fw = Math.ceil(g.W * q), fh = Math.ceil(g.H * q);
+    const small = document.createElement('canvas'); small.width = fw; small.height = fh;
+    const sctx = small.getContext('2d'), img = sctx.createImageData(fw, fh), px = img.data;
+    const Lv = tL();
+    const bg = (getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g) || [20, 20, 20]).slice(0, 3).map(Number);
+    const ok = new Uint8Array(fw * fh);
+    const sample = (x, y) => {   // x, y in veldpixels; geeft lineaire rgb
+      const hc = pixToHC(g, x / q, y / q, true), hr = hc[0] * Math.PI / 180;
+      return labToLinear([Lv, hc[1] * Math.cos(hr), hc[1] * Math.sin(hr)]);
+    };
+    const write = (o, rgb, cover) => {
+      // cover = aandeel binnen het schermbereik; daarbuiten gedempt naar de achtergrond
+      const k = 0.35 + 0.65 * cover;
+      px[o] = enc8(rgb[0]) * k + bg[0] * (1 - k);
+      px[o + 1] = enc8(rgb[1]) * k + bg[1] * (1 - k);
+      px[o + 2] = enc8(rgb[2]) * k + bg[2] * (1 - k);
+      px[o + 3] = 255;
+    };
+    for (let y = 0; y < fh; y++) {
+      for (let x = 0; x < fw; x++) {
+        const rgb = sample(x + 0.5, y + 0.5), i = y * fw + x;
+        ok[i] = inGamut(rgb) ? 1 : 0;
+        write(i * 4, rgb, ok[i]);
+      }
+    }
+    // De grens van het schermbereik: elke pixel op die grens 4 x 4 keer bemonsteren,
+    // zodat de overgang een vloeiende lijn wordt in plaats van een trap.
+    for (let y = 0; y < fh; y++) {
+      for (let x = 0; x < fw; x++) {
+        const i = y * fw + x, v = ok[i];
+        if ((x > 0 && ok[i - 1] !== v) || (x < fw - 1 && ok[i + 1] !== v) || (y > 0 && ok[i - fw] !== v) || (y < fh - 1 && ok[i + fw] !== v)) {
+          let inside = 0;
+          for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++) if (inGamut(sample(x + (sx + 0.5) / 4, y + (sy + 0.5) / 4))) inside++;
+          write(i * 4, sample(x + 0.5, y + 0.5), inside / 16);
+        }
+      }
+    }
+    sctx.putImageData(img, 0, 0);
+
+    const field = document.createElement('canvas'); field.width = Math.round(g.W * dpr); field.height = Math.round(g.H * dpr);
+    const ctx = field.getContext('2d');
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(small, 0, 0, field.width, field.height);
+    ctx.save(); ctx.scale(dpr, dpr);
+    // hulplijnen door het vertrekpunt: de boog van gelijke chroma en de lijn van gelijke kleurtoon
+    const ink = getComputedStyle(document.body).color;
+    ctx.strokeStyle = ink; ctx.globalAlpha = 0.22; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+    if (tuner.disc) {
+      ctx.beginPath(); ctx.moveTo(g.cx - g.R, g.cy); ctx.lineTo(g.cx + g.R, g.cy); ctx.moveTo(g.cx, g.cy - g.R); ctx.lineTo(g.cx, g.cy + g.R); ctx.stroke();
+    } else {
+      const t = (tuner.C0 - tuner.cMin) / (tuner.cMax - tuner.cMin), rb = g.r0 + t * (g.r1 - g.r0);
+      ctx.beginPath(); ctx.arc(g.ax, g.ay, rb, rad(-T_PHI - 90), rad(T_PHI - 90)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(g.ax, g.ay - g.r0); ctx.lineTo(g.ax, g.ay - g.r1); ctx.stroke();
+    }
+    ctx.restore();
+    maskShape(ctx, g);
+    tuner.field = field;
+    paintHandle();
+  }
+
+  function paintHandle() {
+    const cv = $('wheel'), g = tuner.geo; if (!cv || !tuner.field) return;
+    const ctx = cv.getContext('2d'), dpr = tuner.dpr;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(tuner.field, 0, 0);
+    ctx.save(); ctx.scale(dpr, dpr);
+    // vertrekpunt: een klein open ringetje
+    const [bx, by] = hcToPix(g, tuner.h0, tuner.C0);
+    ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    // greep: gevuld met de huidige kleur, witte ring en een zachte schaduw
+    const [hx, hy] = hcToPix(g, tuner.h, tuner.C);
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2;
+    ctx.beginPath(); ctx.arc(hx, hy, 13, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.beginPath(); ctx.arc(hx, hy, 10, 0, Math.PI * 2); ctx.fillStyle = '#' + labToHex(tCurLab()); ctx.fill();
+    ctx.beginPath(); ctx.arc(hx, hy, 13.5, 0, Math.PI * 2); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.stroke();
+    ctx.restore();
+  }
+
+  // live: enkel wiel, paar en uitlezing; bij loslaten ook de rest van de pagina
+  function tunerUpdate(commit) {
+    const lab = tCurLab(), hex = labToHex(lab), lab2 = oklab(hex);
+    const de = labDist(lab2, tuner.base.lab) * 100;
+    const [[ref, dn]] = nearestLab(lab2, 1);
+    tuner.moved = hex !== tuner.base.hex;
+    $('pair-b').style.background = '#' + hex; $('pair-b').style.color = inkFor(hex);
+    $('ro-hex').textContent = '#' + hex.toUpperCase();
+    $('ro-de').textContent = 'ΔE ' + nl(de);
+    $('ro-name').textContent = `${NAME[ref]} (ΔE ${nl(dn * 100)})`;
+    $('tuner-l-val').textContent = (tuner.dL >= 0 ? '+' : '') + Math.round(tuner.dL * 100);
+    $('tuner-reset').disabled = !tuner.moved;
+    $('wheel').setAttribute('aria-valuetext', `#${hex.toUpperCase()}, ΔE ${nl(de)} van je gevonden kleur`);
+    // de schuif toont zelf het verloop van donker naar licht van de huidige kleur
+    const sl = $('tuner-l'), hc = [tuner.C * Math.cos(rad(tuner.h)), tuner.C * Math.sin(rad(tuner.h))];
+    const stops = [-1, -0.5, 0, 0.5, 1].map(f => '#' + labToHex([Math.min(1, Math.max(0, tuner.L0 + f * T_L)), hc[0], hc[1]]));
+    sl.style.setProperty('--track', `linear-gradient(90deg, ${stops.join(', ')})`);
+    sl.style.setProperty('--thumb', '#' + hex);
+    paintHandle();
+    if (commit) fillResult(makeResult(hex));
+  }
+
+  // tekenen hoogstens één keer per beeld, zodat slepen vloeiend blijft
+  function schedule(fn) {
+    if (tuner.raf) cancelAnimationFrame(tuner.raf);
+    tuner.raf = requestAnimationFrame(() => { tuner.raf = 0; fn(); });
+  }
+  function tunerFromPointer(e, commit) {
+    const cv = $('wheel'), r = cv.getBoundingClientRect();
+    const hc = pixToHC(tuner.geo, e.clientX - r.left, e.clientY - r.top, true);
+    tuner.h = hc[0]; tuner.C = hc[1];
+    if (commit) { if (tuner.raf) cancelAnimationFrame(tuner.raf); tunerUpdate(true); }
+    else schedule(() => tunerUpdate(false));
+  }
+
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.id !== 'wheel' || !tuner) return;
+    e.preventDefault();
+    e.target.setPointerCapture(e.pointerId); tuner.drag = true; e.target.classList.add('is-drag'); tunerFromPointer(e, false);
+  });
+  stage.addEventListener('pointermove', e => { if (tuner && tuner.drag && e.target.id === 'wheel') tunerFromPointer(e, false); });
+  const endDrag = e => { if (tuner && tuner.drag) { tuner.drag = false; $('wheel').classList.remove('is-drag'); tunerFromPointer(e, true); } };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('keydown', e => {
+    if (e.target.id !== 'wheel' || !tuner) return;
+    const dh = tuner.disc ? 4 : T_HUE / 20, dc = (tuner.cMax - tuner.cMin) / 20;
+    const k = { ArrowLeft: [-dh, 0], ArrowRight: [dh, 0], ArrowUp: [0, dc], ArrowDown: [0, -dc] }[e.key];
+    if (!k) return;
+    e.preventDefault();
+    let h = tuner.h + k[0];
+    if (!tuner.disc) h = tuner.h0 + Math.max(-T_HUE, Math.min(T_HUE, wrap180(h - tuner.h0)));
+    tuner.h = (h + 360) % 360;
+    tuner.C = Math.max(tuner.cMin, Math.min(tuner.cMax, tuner.C + k[1]));
+    schedule(() => tunerUpdate(false));
+  });
+  stage.addEventListener('keyup', e => { if (e.target.id === 'wheel' && tuner && /^Arrow/.test(e.key)) tunerUpdate(true); });
+  stage.addEventListener('input', e => {
+    if (e.target.id !== 'tuner-l' || !tuner) return;
+    tuner.dL = +e.target.value / 1000;
+    schedule(() => { renderField(0.5); tunerUpdate(false); });
+  });
+  stage.addEventListener('change', e => { if (e.target.id === 'tuner-l' && tuner) { renderField(1); tunerUpdate(true); } });
+
+  let resizeT;
+  window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (tuner && $('wheel')) layoutWheel(); }, 150); });
+
+  // ---------- kopiëren ----------
+  async function copy(text, btn, selectEl) {
+    const old = btn.textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Gekopieerd'; }
+    catch (e) {
+      if (selectEl) { const r = document.createRange(); r.selectNodeContents(selectEl); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      btn.textContent = 'Geselecteerd';
+    }
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  }
+
+  // ---------- adresbalk ----------
+  let ownHash = false;
+  function setHash(h) { if (location.hash !== '#' + h) { ownHash = true; try { history.replaceState(null, '', '#' + h); } catch (e) { location.hash = h; } } }
+  let booted = false;   // tot de lijst geladen is, blijft een gedeelde link in de adresbalk staan
+  function clearHash() { if (booted && location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
+  function fromHash() {
+    let m = /^#hex-([0-9a-f]{6})$/i.exec(location.hash), hex = m && m[1].toLowerCase();
+    if (!hex) { m = /^#kleur-(\d+)$/.exec(location.hash); if (m && +m[1] < N) hex = HEX[+m[1]]; }
+    if (!hex) return false;
+    const R = makeResult(hex);
+    fam = FAM[R.ref]; levels = []; fine = null;
+    renderResult(R);
+    return true;
+  }
+  window.addEventListener('hashchange', () => { if (ownHash) { ownHash = false; return; } ready.then(fromHash); });
+
+  const toTop = () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+
+  // ---------- klikken ----------
+  stage.addEventListener('click', async e => {
+    const famBtn = e.target.closest('[data-fam]');
+    if (famBtn) {
+      await ready;
+      fam = famBtn.dataset.fam;
+      levels = [{ pool: byFam[fam], opts: arrange(cluster(byFam[fam])), chosen: null }];
+      renderLevel(); toTop();
+      return;
+    }
+    const chip = e.target.closest('.chip[data-k]');
+    if (chip) {
+      const lv = levels[levels.length - 1], k = +chip.dataset.k, o = lv.opts[k];
+      lv.chosen = k;
+      if (o.members.length === 1) { fine = { ref: o.rep, rounds: [fineRound(0, labOf(o.rep))] }; renderFine(); }
+      else { levels.push({ pool: o.members, opts: arrange(cluster(o.members)), chosen: null }); renderLevel(); }
+      toTop();
+      return;
+    }
+    const fc = e.target.closest('.chip[data-f]');
+    if (fc) {
+      const rd = fine.rounds[fine.rounds.length - 1], o = rd.opts[+fc.dataset.f];
+      rd.chosen = +fc.dataset.f;
+      if (rd.step + 1 < FINE.length) { fine.rounds.push(fineRound(rd.step + 1, o.lab)); renderFine(); }
+      else renderResult(makeResult(o.hex));
+      toTop();
+      return;
+    }
+    if (e.target.closest('#btn-skip')) {
+      const ref = fine.ref; fine.rounds.forEach(r => r.chosen = null); fine.rounds.length = 1;
+      renderResult(makeResult(HEX[ref])); toTop(); return;
+    }
+    const go = e.target.closest('[data-goto]');
+    if (go) { renderResult(makeResult(HEX[+go.dataset.goto])); window.scrollTo({ top: 0 }); return; }
+    if (e.target.closest('#tuner-reset')) { const base = tuner.base; initTuner(base); fillResult(base); return; }
+    if (e.target.closest('#btn-again')) { renderFamilies(); return; }
+    const one = e.target.closest('[data-copy]');
+    if (one) { const n = +one.dataset.copy; copy(stage._defs[n].v, one, $('code-' + n)); return; }
+    const all = e.target.closest('[data-copy-all]');
+    if (all) {
+      const text = [stage._name, ...stage._defs.map(d => `${d.k}: ${d.v}`)].join('\n');
+      copy(text, all, stage.querySelector('.codes'));
+    }
+  });
+
+  // de lichtste vlek van de Grainient volgt de cursor
+  document.addEventListener('pointermove', e => {
+    const b = e.target.closest && e.target.closest('.btn');
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+    b.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+  });
+
+  $('trail').addEventListener('click', e => {
+    const s = e.target.closest('button.step');
+    if (!s) return;
+    if (s.dataset.fr != null) {
+      const n = +s.dataset.fr;
+      fine.rounds = fine.rounds.slice(0, n + 1); fine.rounds[n].chosen = null; renderFine(); return;
+    }
+    const n = +s.dataset.lv;
+    fine = null;
+    if (n === 0 || !levels.length) { renderFamilies(); return; }
+    levels = levels.slice(0, n); levels[n - 1].chosen = null; renderLevel();
+  });
+
+  function back() {
+    if (result) {
+      if (fine && fine.rounds[fine.rounds.length - 1].chosen != null) { fine.rounds[fine.rounds.length - 1].chosen = null; renderFine(); return; }
+      if (fine) { renderFine(); return; }
+      if (!levels.length) { renderFamilies(); return; }
+      levels[levels.length - 1].chosen = null; renderLevel(); return;
+    }
+    if (fine) {
+      if (fine.rounds.length > 1) { fine.rounds.pop(); fine.rounds[fine.rounds.length - 1].chosen = null; renderFine(); return; }
+      fine = null; levels[levels.length - 1].chosen = null; renderLevel(); return;
+    }
+    if (levels.length > 1) { levels.pop(); levels[levels.length - 1].chosen = null; renderLevel(); return; }
+    renderFamilies();
+  }
+  $('btn-back').addEventListener('click', back);
+  $('btn-reset').addEventListener('click', renderFamilies);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && (fam || result)) { e.preventDefault(); back(); }
+  });
+
+  renderFamilies();
+  ready.then(() => { booted = true; if (!fromHash()) renderFamilies(); })
+    .catch(err => { stage.insertAdjacentHTML('beforeend', `<p class="loading">De kleurenlijst kon niet laden (${esc(err.message)}). Herlaad de pagina om het opnieuw te proberen.</p>`); });
+})();
+</script>
+</body>
+</html>

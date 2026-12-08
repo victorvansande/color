@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>My True Color</title>
+<title>My True Colors</title>
 <meta name="description" content="Find the exact shade and official name of your favorite color, with HEX, RGB, HSL, CMYK, CIELAB and OKLCH ready to copy.">
 <meta name="theme-color" content="#efefed" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d1d1f" media="(prefers-color-scheme: dark)">
@@ -280,6 +280,32 @@ footer p { max-width: none; }
   .fine-grid .chip .cd span:not(.hx) { display: none; }
 }
 
+/* palet op het beginscherm */
+.pal { margin-bottom: 36px; }
+.pal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.pal-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.pal-grid .chip .sw { aspect-ratio: 1 / 1; }
+.pal-grid .chip .nm { font-size: .86rem; }
+.pal-item { position: relative; display: flex; min-width: 0; }
+.pal-item .chip { flex: 1; }
+.pal-x {
+  position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; display: grid; place-items: center;
+  border: 0; border-radius: var(--r-s); background: color-mix(in srgb, var(--g-surf) 86%, transparent); color: var(--g-ink);
+  font-size: 1.1rem; line-height: 1; cursor: pointer; transition: background .2s var(--ease), transform .3s var(--ease);
+}
+.pal-x::after { content: ""; position: absolute; inset: -7px; }
+.pal-x:hover { background: var(--g-surf); }
+.pal-x:focus-visible { outline: 2px solid var(--g-acc); outline-offset: 2px; }
+@media (hover: hover) { .pal-item:hover .chip, .pal-item:hover .pal-x { transform: translateY(-3px); transition-duration: .14s; } }
+.pal-shared { padding: 18px; border: 1px dashed color-mix(in srgb, var(--g-ink) 30%, transparent); border-radius: var(--r-l); }
+.pal-shared .note { margin: 0 0 14px; }
+.fam-label { margin-bottom: 12px; }
+.save-row { align-items: center; }
+.save-row .note { margin: 0; flex-basis: 100%; }
+@media (max-width: 860px) { .pal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .pal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .pal-x { top: 4px; right: 4px; } }
+@media (prefers-reduced-motion: reduce) { .pal-item:hover .chip, .pal-item:hover .pal-x { transform: none; } }
+
 /* het wiel */
 #res-hero { display: flex; flex-direction: column; gap: 14px; }
 .tuner { padding-top: 8px; }
@@ -334,7 +360,7 @@ footer p { max-width: none; }
 
 <div class="wrap">
   <header class="bar">
-    <div class="brand" data-i18n="site">My True Color</div>
+    <div class="brand" data-i18n="site">My True Colors</div>
     <div class="bar-right">
       <div class="lang" role="group" aria-label="Language" id="lang">
         <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
@@ -401,7 +427,7 @@ footer p { max-width: none; }
   // Engelstalige Color Name List; enkel de interface en de familienamen verschillen.
   const I18N = {
     en: {
-      site: 'My True Color',
+      site: 'My True Colors',
       desc: 'Find the exact shade and official name of your favorite color, with HEX, RGB, HSL, CMYK, CIELAB and OKLCH ready to copy.',
       langGroup: 'Language',
       back: 'Back', reset: 'Start over',
@@ -456,11 +482,18 @@ footer p { max-width: none; }
       moreColor: 'edge: more color', neutral: 'center: neutral', hue: 'hue',
       ariaVal: (hx, de) => `#${hx}, ΔE ${de} from your found color`,
       loadErr: m => `The color list could not load (${m}). Reload the page to try again.`,
+      palHead: 'My palette', palCount: n => `${n} ${n === 1 ? 'color' : 'colors'}`, famLabel: 'Families',
+      palCss: 'Copy as CSS', palLink: 'Copy link', palRemove: nm => `Remove ${nm} from your palette`,
+      save: 'Save to my palette', unsave: 'Remove from palette', viewPal: 'View palette',
+      saveNote: 'Saved colors appear on the home screen, where you build your palette.',
+      palFull: n => `Your palette is full (${n} colors). Remove a color on the home screen to make room.`,
+      sharedHead: 'Shared palette', sharedAdd: 'Add to my palette', close: 'Close',
+      sharedLead: n => `This link holds a palette of ${n} ${n === 1 ? 'color' : 'colors'}. Add them to your own palette, or click a color to open it.`,
       foot1: 'The names come from the open <a href="https://github.com/meodai/color-names" target="_blank" rel="noopener">Color Name List</a> by David Aerne and contributors (MIT license): 31,993 English color names, about 5,000 of which are marked as common. Pantone names are deliberately left out, since that library is owned by Pantone and may not be freely distributed.',
       foot2: 'Distances are measured in OKLab, a color space that matches fairly closely how the eye perceives differences. What you see also depends on your screen, its calibration and the ambient light. That is why the background only takes on a hint of your color, so the swatches shift as little as possible.',
     },
     nl: {
-      site: 'Mijn Ware Kleur',
+      site: 'Mijn Ware Kleuren',
       desc: 'Vind de exacte tint en de officiële naam van je lievelingskleur, met HEX, RGB, HSL, CMYK, CIELAB en OKLCH klaar om te kopiëren.',
       langGroup: 'Taal',
       back: 'Terug', reset: 'Opnieuw',
@@ -515,6 +548,13 @@ footer p { max-width: none; }
       moreColor: 'rand: meer kleur', neutral: 'midden: neutraal', hue: 'tint',
       ariaVal: (hx, de) => `#${hx}, ΔE ${de} van je gevonden kleur`,
       loadErr: m => `De kleurenlijst kon niet laden (${m}). Herlaad de pagina om het opnieuw te proberen.`,
+      palHead: 'Mijn palet', palCount: n => `${n} ${n === 1 ? 'kleur' : 'kleuren'}`, famLabel: 'Families',
+      palCss: 'Kopieer als CSS', palLink: 'Kopieer link', palRemove: nm => `Verwijder ${nm} uit je palet`,
+      save: 'Bewaar in mijn palet', unsave: 'Haal uit mijn palet', viewPal: 'Bekijk palet',
+      saveNote: 'Bewaarde kleuren komen op het beginscherm te staan, waar je je palet opbouwt.',
+      palFull: n => `Je palet is vol (${n} kleuren). Verwijder een kleur op het beginscherm om plaats te maken.`,
+      sharedHead: 'Gedeeld palet', sharedAdd: 'Voeg toe aan mijn palet', close: 'Sluiten',
+      sharedLead: n => `Deze link bevat een palet van ${n} ${n === 1 ? 'kleur' : 'kleuren'}. Voeg ze toe aan je eigen palet, of klik op een kleur om ze te openen.`,
       foot1: 'De namen komen uit de open <a href="https://github.com/meodai/color-names" target="_blank" rel="noopener">Color Name List</a> van David Aerne en bijdragers (MIT-licentie): 31.993 Engelstalige kleurnamen, waarvan een 5.000-tal als gangbaar gemarkeerd staat. Die namen blijven ook in de Nederlandse versie Engels, omdat het officiële namen zijn. Pantone-namen zijn bewust niet opgenomen, aangezien die bibliotheek eigendom is van Pantone en niet vrij verspreid mag worden.',
       foot2: 'Afstanden zijn gemeten in OKLab, een kleurruimte die vrij goed overeenkomt met hoe het oog verschillen waarneemt. Wat je ziet, hangt bovendien af van je scherm, de kalibratie en het omgevingslicht. De achtergrond krijgt daarom slechts een zweem van je kleur mee, zodat de stalen zo weinig mogelijk verkleuren.',
     },
@@ -800,7 +840,7 @@ footer p { max-width: none; }
     head(T().famTitle, T().famSub, T().intro);
     $('stats').textContent = T().famStats((N || 31993).toLocaleString(LOC()), FAMILIES.length);
     setMeter(null);
-    stage.innerHTML = `<div class="grid families">${FAMILIES.map(f => `
+    stage.innerHTML = palHTML() + `<div class="grid families">${FAMILIES.map(f => `
       <button class="chip" type="button" data-fam="${f.id}">
         <span class="sw" style="background:${f.bg || '#' + f.hex}"></span>
         <span class="lab"><span class="nm">${esc(f.label[LANG])}</span><span class="cd"><span class="cnt">${N ? byFam[f.id].length.toLocaleString(LOC()) + ' ' + T().shades : '&nbsp;'}</span></span></span>
@@ -895,6 +935,64 @@ footer p { max-width: none; }
     return { hex, lab, ref, dRef: d * 100, exact: HEX[ref] === hex };
   }
 
+  // ---------- palet ----------
+  // Bewaarde kleuren staan als HEX-codes in deze browser; de naam volgt bij het tonen
+  // uit de lijst, zodat ze in beide talen klopt. Een link met #palette-... deelt het geheel.
+  const PAL_MAX = 24, isHex = h => /^[0-9a-f]{6}$/.test(h);
+  let PAL = [], shared = null;
+  try { const v = JSON.parse(localStorage.getItem('mwk-palette') || '[]'); if (Array.isArray(v)) PAL = [...new Set(v.filter(isHex))].slice(0, PAL_MAX); } catch (e) {}
+  const savePal = () => { try { localStorage.setItem('mwk-palette', JSON.stringify(PAL)); } catch (e) {} };
+  const inPal = hex => PAL.includes(hex);
+  const palName = hex => { const R = makeResult(hex); return R.exact ? NAME[R.ref] : '≈ ' + NAME[R.ref]; };
+  const slugOf = nm => nm.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || T().slug;
+  function palCss() {
+    const seen = {};
+    const lines = PAL.map(hex => {
+      const R = makeResult(hex);
+      let k = slugOf(NAME[R.ref]) + (R.exact ? '' : T().fineSuffix);
+      seen[k] = (seen[k] || 0) + 1; if (seen[k] > 1) k += '-' + seen[k];
+      return `  --${k}: #${hex.toUpperCase()};`;
+    });
+    return `/* ${T().site} */\n:root {\n${lines.join('\n')}\n}`;
+  }
+  function palLink() {
+    const here = /github\.io$|^localhost$|^127\./.test(location.hostname);
+    const base = here ? location.origin + location.pathname : 'https://victorvansande.github.io/color/';
+    return base + '#palette-' + PAL.join('-');
+  }
+  function palGrid(list, own) {
+    return `<div class="grid pal-grid">${list.map(hex => {
+      const nm = palName(hex), HX = hex.toUpperCase();
+      return `<div class="pal-item">
+        <button class="chip" type="button" data-pal-open="${hex}" aria-label="${esc(nm)}, #${HX}">
+          <span class="sw" style="background:#${hex}"></span>
+          <span class="lab"><span class="nm">${esc(nm)}</span><span class="cd"><span class="hx">#${HX}</span></span></span>
+        </button>${own ? `
+        <button class="pal-x" type="button" data-pal-del="${hex}" aria-label="${esc(T().palRemove(nm))}" title="${esc(T().palRemove(nm))}">×</button>` : ''}
+      </div>`;
+    }).join('')}</div>`;
+  }
+  function palHTML() {
+    if (!N) return '';
+    let out = '';
+    if (shared && shared.length) out += `<section class="pal pal-shared">
+      <div class="pal-head"><p class="label">${T().sharedHead}</p>
+        <div class="btn-row"><button class="btn" type="button" data-pal-import>${T().sharedAdd}</button><button class="btn btn-line" type="button" data-pal-dismiss>${T().close}</button></div></div>
+      <p class="note">${T().sharedLead(shared.length)}</p>
+      ${palGrid(shared, false)}</section>`;
+    if (PAL.length) out += `<section class="pal" id="palette">
+      <div class="pal-head"><p class="label">${T().palHead} · ${T().palCount(PAL.length)}</p>
+        <div class="btn-row"><button class="btn btn-line btn-klein" type="button" data-pal-css>${T().palCss}</button><button class="btn btn-line btn-klein" type="button" data-pal-link>${T().palLink}</button></div></div>
+      ${palGrid(PAL, true)}</section>`;
+    return out ? out + `<p class="label fam-label">${T().famLabel}</p>` : '';
+  }
+  function saveRowHTML(hex) {
+    const has = inPal(hex), full = !has && PAL.length >= PAL_MAX;
+    return `<button class="btn${has ? ' btn-line' : ''}" type="button" id="btn-save" aria-pressed="${has}"${full ? ' disabled' : ''}>${has ? T().unsave : T().save}</button>
+      ${PAL.length ? `<button class="btn btn-line" type="button" data-pal-home>${T().viewPal}</button>` : ''}
+      <p class="note">${full ? T().palFull(PAL_MAX) : T().saveNote}</p>`;
+  }
+
   // ---------- resultaat ----------
   // Het scherm bestaat uit drie delen: de kleur zelf (#res-hero), het wiel om verder
   // af te stellen, en de codes met de buren (#res-rest). Het wiel blijft staan;
@@ -942,7 +1040,8 @@ footer p { max-width: none; }
           <div class="hx" id="hero-hx">#${HEXU}${R.exact ? '' : T().fromNamed(nl(R.dRef))}</div>
         </div>
       </div>
-      ${refLine ? `<p class="ref-line">${refLine}</p>` : ''}`;
+      ${refLine ? `<p class="ref-line">${refLine}</p>` : ''}
+      <div class="btn-row save-row" id="save-row">${saveRowHTML(R.hex)}</div>`;
 
     $('res-rest').innerHTML = `
       <section>
@@ -1332,6 +1431,8 @@ footer p { max-width: none; }
   let booted = false;   // tot de lijst geladen is, blijft een gedeelde link in de adresbalk staan
   function clearHash() { if (booted && location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
   function fromHash() {
+    const pm = /^#palette-([0-9a-f]{6}(?:-[0-9a-f]{6})*)$/i.exec(location.hash);
+    if (pm) { shared = [...new Set(pm[1].toLowerCase().split('-'))].slice(0, PAL_MAX); renderFamilies(); return true; }
     let m = /^#hex-([0-9a-f]{6})$/i.exec(location.hash), hex = m && m[1].toLowerCase();
     if (!hex) { m = /^#kleur-(\d+)$/.exec(location.hash); if (m && +m[1] < N) hex = HEX[+m[1]]; }
     if (!hex) return false;
@@ -1380,6 +1481,32 @@ footer p { max-width: none; }
     if (go) { renderResult(makeResult(HEX[+go.dataset.goto])); window.scrollTo({ top: 0 }); return; }
     if (e.target.closest('#tuner-reset')) { const base = tuner.base; initTuner(base); fillResult(base); return; }
     if (e.target.closest('#btn-again')) { renderFamilies(); return; }
+    if (e.target.closest('#btn-save')) {
+      const hex = result.hex, i = PAL.indexOf(hex);
+      if (i >= 0) PAL.splice(i, 1); else if (PAL.length < PAL_MAX) PAL.push(hex);
+      savePal(); $('save-row').innerHTML = saveRowHTML(hex); $('btn-save').focus(); return;
+    }
+    if (e.target.closest('[data-pal-home]')) { renderFamilies(); toTop(); return; }
+    const po = e.target.closest('[data-pal-open]');
+    if (po) { const R = makeResult(po.dataset.palOpen); fam = FAM[R.ref]; levels = []; fine = null; renderResult(R); toTop(); return; }
+    const pd = e.target.closest('[data-pal-del]');
+    if (pd) {
+      const i = PAL.indexOf(pd.dataset.palDel);
+      if (i >= 0) { PAL.splice(i, 1); savePal(); }
+      renderFamilies();
+      const next = stage.querySelectorAll('[data-pal-del]')[Math.min(i, PAL.length - 1)];
+      (next || stage.querySelector('[data-fam]')).focus();
+      return;
+    }
+    const pc = e.target.closest('[data-pal-css]');
+    if (pc) { copy(palCss(), pc); return; }
+    const pl = e.target.closest('[data-pal-link]');
+    if (pl) { copy(palLink(), pl); return; }
+    if (e.target.closest('[data-pal-import]')) {
+      for (const h of shared) if (!inPal(h) && PAL.length < PAL_MAX) PAL.push(h);
+      savePal(); shared = null; renderFamilies(); return;
+    }
+    if (e.target.closest('[data-pal-dismiss]')) { shared = null; renderFamilies(); return; }
     const one = e.target.closest('[data-copy]');
     if (one) { const n = +one.dataset.copy; copy(stage._defs[n].v, one, $('code-' + n)); return; }
     const all = e.target.closest('[data-copy-all]');
